@@ -906,20 +906,18 @@
     const INITIAL_GUIDES = [
       {
         id: 'guide-trash',
-        title: 'Trash, Recycling & Green Waste Pickup Schedule',
+        title: 'Trash Pickup & Hazardous Waste Schedule',
         category: 'Trash Pickup 🗑️',
         pinned: true,
         linkedCircuitId: '',
         updatedAt: '2026-12-25',
-        summary: 'Curbside cart schedule, bin color guide, and holiday/bulky pickup notes for 1937 Bristol Ct. (Linda / Yuba-Sutter service area).',
+        summary: 'Weekly curbside trash pickup is every Thursday, and hazardous waste drop-off is every Saturday.',
         steps: [
-          'Roll carts to the street curb the evening before pickup (or before 6:00 AM on collection morning) with wheels against the curb and at least 3 ft between carts.',
-          'Gray / Black Cart — Household Trash (collected weekly).',
-          'Blue Cart — Clean Mixed Recycling: flattened cardboard, paper, aluminum/tin cans, glass, and rigid plastics.',
-          'Green Cart — Yard Trimmings & Food Organics: grass clippings, leaves, branches, and compostable kitchen scraps.',
-          'Return empty carts behind the side gate/garage after collection.'
+          'Trash Pickup Days: Every Thursday — simply place your bins out on the main street.',
+          'Hazardous Waste Day: Every Saturday — see local drop-off details here.',
+          'Photo Reference: Attach a picture of the bin placement spot or pickup info using "Edit / Add Photos" below.'
         ],
-        tip: 'Tap "Edit / Add Photos" to enter your exact weekday & Recology Yuba-Sutter holiday calendar photo!',
+        tip: 'Click "Edit / Add Photos" to attach your photo of the main street bin placement or hazardous waste info.',
         photos: []
       },
       {
@@ -1293,9 +1291,13 @@
       const [guides, setGuides] = useState(() => {
         if (!savedState?.guides) return INITIAL_GUIDES;
         const deletedSet = new Set(savedState.deletedGuideIds || []);
-        const migrated = savedState.guides.map(g =>
-          g.category === 'Smart Home & Wi-Fi 📡' ? { ...g, category: 'Smart Home 📡' } : g
-        );
+        const migrated = savedState.guides.map(g => {
+          if (g.category === 'Smart Home & Wi-Fi 📡') return { ...g, category: 'Smart Home 📡' };
+          if (g.id === 'guide-trash' && g.title === 'Trash, Recycling & Green Waste Pickup Schedule') {
+            return INITIAL_GUIDES.find(d => d.id === 'guide-trash') || g;
+          }
+          return g;
+        });
         const existingIds = new Set(migrated.map(g => g.id));
         const missingDefaults = INITIAL_GUIDES.filter(g => !existingIds.has(g.id) && !deletedSet.has(g.id));
         return [...missingDefaults, ...migrated];
