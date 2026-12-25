@@ -893,8 +893,7 @@
     // ========================================================================
     const GUIDE_CATEGORIES = [
       'Trash Pickup 🗑️',
-      'Home Security 🛡️',
-      'Smart Home 📡',
+      'Smart Home & Security 🛡️',
       'Garage 🚗',
       'Other Improvements 🛠️',
       'Warranty 📜',
@@ -923,36 +922,21 @@
       },
       {
         id: 'guide-security',
-        title: 'Home Security, Cameras, Smart Locks & Fire Alarm',
-        category: 'Home Security 🛡️',
+        title: 'Smart Home & Security',
+        category: 'Smart Home & Security 🛡️',
         pinned: true,
         linkedCircuitId: 'L12',
         updatedAt: '2026-12-25',
-        summary: 'Overview of entry smart locks, exterior cameras/doorbell, smoke/CO detectors, and the 2021 fire sprinkler monitor.',
+        summary: 'Smart locks, cameras, 2021 fire sprinkler & smoke/CO alarms, smart thermostat, solar monitoring, and Home Office Fiber/Wi-Fi hub.',
         steps: [
           'Smart Entry Door Lock: Replace AA alkaline batteries every 6–9 months as soon as the low-battery chime or app alert triggers.',
           'Video Doorbell & Perimeter Cameras: Verify Wi-Fi signal health and clean camera lenses seasonally for crisp night-vision.',
           'Fire Sprinkler Flow Alarm (Breaker 12): Hardwired residential fire sprinkler monitoring system — always keep Breaker 12 ON.',
-          'Smoke & Carbon Monoxide Alarms: Installed in 2021 with sealed 10-year backup batteries (plan full unit replacement in 2031); press TEST button quarterly.'
+          'Smoke & Carbon Monoxide Alarms: Installed in 2021 with sealed 10-year backup batteries (plan full unit replacement in 2031); press TEST button quarterly.',
+          'Network & Smart Home Hub (Home Office — Breaker 10): Houses the Fiber ONT/Modem, primary Wi-Fi router, and smart home bridge. To reboot internet: unplug both for 30s, power ON Fiber ONT first (wait 90s for solid green WAN), then power ON router.',
+          'Smart Thermostat & Solar PV Monitoring: Connected to home Wi-Fi for remote heating/AC scheduling and daily solar kWh generation tracking.'
         ],
-        tip: 'Document camera hub locations, keypad reset procedures, or alarm provider contact info right here (avoid storing sensitive master PINs on public web pages).',
-        photos: []
-      },
-      {
-        id: 'guide-3',
-        title: 'Smart Home Devices, Fiber Wi-Fi & App Ecosystem',
-        category: 'Smart Home 📡',
-        pinned: false,
-        linkedCircuitId: 'L10',
-        updatedAt: '2026-12-25',
-        summary: 'Managing smart thermostats, connected switches, solar inverter telemetry, and the Home Office network cabinet.',
-        steps: [
-          'Network Hub (Home Office — Breaker 10): Houses the Fiber ONT/Modem, primary Wi-Fi router, and smart home bridge.',
-          'To reboot internet: unplug both Fiber ONT and Wi-Fi Router for 30 seconds, power ON the Fiber ONT first (wait 90s for solid green WAN), then power ON the router.',
-          'Smart Thermostat: Connected to 2.4 GHz home Wi-Fi for remote heating/AC scheduling and Eco away modes.',
-          'Solar PV Monitoring: Connected to rooftop inverter gateway to track daily kWh generation.'
-        ],
-        tip: 'List the exact mobile apps new homeowners need to download (Thermostat app, Solar PV app, Garage MyQ app, Irrigation app) by clicking Edit!',
+        tip: 'List the mobile apps new homeowners need (Security/Camera app, Thermostat app, Solar PV app, Garage MyQ app) and any non-sensitive notes by clicking "Edit / Add Photos".',
         photos: []
       },
       {
@@ -1293,16 +1277,23 @@
       const [guides, setGuides] = useState(() => {
         if (!savedState?.guides) return INITIAL_GUIDES;
         const deletedSet = new Set(savedState.deletedGuideIds || []);
-        const migrated = savedState.guides.map(g => {
-          if (g.category === 'Smart Home & Wi-Fi 📡') return { ...g, category: 'Smart Home 📡' };
-          if (g.id === 'guide-trash' && g.title === 'Trash, Recycling & Green Waste Pickup Schedule') {
-            return INITIAL_GUIDES.find(d => d.id === 'guide-trash') || g;
-          }
-          if (g.id === 'guide-warranty' && g.title === '2021 Builder Warranty, Solar PV & Appliance Coverage') {
-            return INITIAL_GUIDES.find(d => d.id === 'guide-warranty') || g;
-          }
-          return g;
-        });
+        const migrated = savedState.guides
+          .filter(g => !(g.id === 'guide-3' && g.title === 'Smart Home Devices, Fiber Wi-Fi & App Ecosystem'))
+          .map(g => {
+            if (g.category === 'Smart Home & Wi-Fi 📡' || g.category === 'Smart Home 📡' || g.category === 'Home Security 🛡️') {
+              if (g.id === 'guide-security' && g.title === 'Home Security, Cameras, Smart Locks & Fire Alarm') {
+                return INITIAL_GUIDES.find(d => d.id === 'guide-security') || { ...g, category: 'Smart Home & Security 🛡️' };
+              }
+              return { ...g, category: 'Smart Home & Security 🛡️' };
+            }
+            if (g.id === 'guide-trash' && g.title === 'Trash, Recycling & Green Waste Pickup Schedule') {
+              return INITIAL_GUIDES.find(d => d.id === 'guide-trash') || g;
+            }
+            if (g.id === 'guide-warranty' && g.title === '2021 Builder Warranty, Solar PV & Appliance Coverage') {
+              return INITIAL_GUIDES.find(d => d.id === 'guide-warranty') || g;
+            }
+            return g;
+          });
         const existingIds = new Set(migrated.map(g => g.id));
         const missingDefaults = INITIAL_GUIDES.filter(g => !existingIds.has(g.id) && !deletedSet.has(g.id));
         return [...missingDefaults, ...migrated];
