@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>1937 Bristol Ct. — Digital Home Twin, Panel Directory &amp; Home Guide</title>
+  <title>1937 Bristol Ct. - House Guide</title>
 
   <!-- Optional Google Fonts (non-blocking; falls back cleanly offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -628,15 +628,19 @@
     const ArrowUp = (p) => <Icon {...p}><line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" /></Icon>;
     const RotateCw = (p) => <Icon {...p}><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></Icon>;
     const Clock = (p) => <Icon {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>;
+    const HomeIcon = (p) => <Icon {...p}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></Icon>;
 
     // ========================================================================
     // LOCATION WEATHER & TIME HELPERS (1937 BRISTOL CT., LINDA, CA 95901)
     // ========================================================================
     const PROPERTY_LOCATION = {
-      name: '1937 Bristol Ct.',
-      subtitle: 'Digital Home & Electrical Twin',
+      name: '1937 Bristol Ct. - House Guide',
+      subtitle: 'Electrical, House Guide & House Plan',
       fullAddress: '1937 Bristol Ct., Linda, CA 95901',
       region: 'Yuba County, CA',
+      houseSize: '1,808 sqft',
+      lotSize: '6,800 sqft',
+      roomsSummary: '5 Beds • 2 Baths',
       lat: 39.1277,
       lon: -121.5508,
       timeZone: 'America/Los_Angeles',
@@ -929,7 +933,7 @@
           'If the breaker itself tripped (AFCI yellow test LED blinking on Breakers 2–12), push the breaker handle all the way to OFF first, then firmly back to ON.',
           'Press the TEST button on GFCI outlets once every 6 months to verify ground-fault protection works.'
         ],
-        tip: 'In the Panel Twin tab, every downstream receptacle shows a "Protected by GFCI" badge pointing to its exact master outlet.',
+        tip: 'In the Electrical tab, every downstream receptacle shows a "Protected by GFCI" badge pointing to its exact master outlet.',
         photos: []
       },
       {
@@ -1610,16 +1614,16 @@
 
         if (editingGuide) {
           setGuides(prev => prev.map(g => (g.id === editingGuide.id ? payload : g)));
-          triggerToast('Home Guide updated!');
+          triggerToast('House Guide updated!');
         } else {
           setGuides(prev => [payload, ...prev]);
-          triggerToast('New Home Guide published!');
+          triggerToast('New House Guide published!');
         }
         setShowGuideModal(false);
       };
 
       const handleDeleteGuide = (id) => {
-        if (!confirm('Delete this Home Guide entry?')) return;
+        if (!confirm('Delete this House Guide entry?')) return;
         setGuides(prev => prev.filter(g => g.id !== id));
         triggerToast('Guide removed.');
       };
@@ -1692,16 +1696,16 @@
         };
         if (editingMedia) {
           setMediaItems(prev => prev.map(m => (m.id === editingMedia.id ? payload : m)));
-          triggerToast('Gallery item updated!');
+          triggerToast('House Plan item updated!');
         } else {
           setMediaItems(prev => [payload, ...prev]);
-          triggerToast('Added to Photos & 3D Design!');
+          triggerToast('Added to House Plan!');
         }
         setShowMediaModal(false);
       };
 
       const handleDeleteMedia = (id) => {
-        if (!confirm('Remove this item from Photos & 3D Design?')) return;
+        if (!confirm('Remove this item from House Plan?')) return;
         setMediaItems(prev => prev.filter(m => m.id !== id));
         triggerToast('Item deleted.');
       };
@@ -1714,8 +1718,8 @@
         if (navigator.share) {
           try {
             await navigator.share({
-              title: '1937 Bristol Ct. — Digital Home Twin & Guide',
-              text: 'Interactive electrical panel directory, Homeowner Guide, and 3D home showcase for 1937 Bristol Ct.',
+              title: '1937 Bristol Ct. - House Guide',
+              text: 'Electrical directory, House Guide, and House Plan for 1937 Bristol Ct., Linda, CA.',
               url: shareUrl
             });
             triggerToast('Shared successfully!');
@@ -1860,18 +1864,18 @@
                       className="p-2.5 rounded-xl flex-shrink-0 flex items-center justify-center"
                       style={{ background: 'linear-gradient(135deg, #00e5ff, #fbbf24)', color: '#090d16' }}
                     >
-                      <Zap size={22} className="fill-current" />
+                      <HomeIcon size={22} />
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h1 className="text-base sm:text-xl font-black tracking-tight brand-gradient-text">
-                          1937 Bristol Ct. — Digital Home Twin
+                          1937 Bristol Ct. - House Guide
                         </h1>
                         <span className="text-3xs font-extrabold uppercase px-2 py-0.5 rounded-full badge-cyan">
                           200A Solar Residence
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-theme-secondary mt-0.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-theme-secondary mt-1">
                         <a
                           href={PROPERTY_LOCATION.mapsUrl}
                           target="_blank"
@@ -1884,8 +1888,14 @@
                           <span>1937 Bristol Ct., Linda, CA 95901</span>
                         </a>
                         <span className="hidden sm:inline text-theme-muted">•</span>
-                        <span className="hidden sm:inline text-2xs text-theme-muted">
-                          {PROPERTY_LOCATION.region}
+                        <span className="text-2xs font-bold px-2 py-0.5 rounded-md theme-surface-2 text-theme-primary">
+                          House: {PROPERTY_LOCATION.houseSize}
+                        </span>
+                        <span className="text-2xs font-bold px-2 py-0.5 rounded-md theme-surface-2 text-theme-primary">
+                          Lot: {PROPERTY_LOCATION.lotSize}
+                        </span>
+                        <span className="text-2xs font-extrabold px-2 py-0.5 rounded-md badge-emerald">
+                          {PROPERTY_LOCATION.roomsSummary}
                         </span>
                       </div>
                     </div>
@@ -1979,14 +1989,14 @@
                   className={`nav-pill ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
                 >
                   <Zap size={15} />
-                  <span>Panel Twin</span>
+                  <span>Electrical</span>
                 </button>
                 <button
                   onClick={() => switchTab('guide')}
                   className={`nav-pill ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
                 >
                   <BookOpen size={15} />
-                  <span>Home Guide</span>
+                  <span>House Guide</span>
                   <span className="text-3xs px-1.5 py-0.5 rounded-full theme-surface-2">{guides.length}</span>
                 </button>
                 <button
@@ -1994,7 +2004,7 @@
                   className={`nav-pill ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
                 >
                   <Box3D size={15} />
-                  <span>Photos &amp; 3D</span>
+                  <span>House Plan</span>
                   <span className="text-3xs px-1.5 py-0.5 rounded-full theme-surface-2">{mediaItems.length}</span>
                 </button>
                 <button
@@ -2089,21 +2099,21 @@
                     className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
                   >
                     <Zap size={14} />
-                    <span>Panel Twin</span>
+                    <span>Electrical</span>
                   </button>
                   <button
                     onClick={() => switchTab('guide')}
                     className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
                   >
                     <BookOpen size={14} />
-                    <span>Home Guide ({guides.length})</span>
+                    <span>House Guide ({guides.length})</span>
                   </button>
                   <button
                     onClick={() => switchTab('gallery3d')}
                     className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
                   >
                     <Box3D size={14} />
-                    <span>Photos &amp; 3D ({mediaItems.length})</span>
+                    <span>House Plan ({mediaItems.length})</span>
                   </button>
                   <button
                     onClick={() => switchTab('print')}
@@ -2163,26 +2173,39 @@
               >
                 <div>
                   {/* Drawer Header */}
-                  <div className="flex items-center justify-between pb-4 mb-4 border-b theme-divider">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className="p-2 rounded-xl"
-                        style={{ background: 'linear-gradient(135deg, #00e5ff, #fbbf24)', color: '#090d16' }}
+                  <div className="pb-4 mb-4 border-b theme-divider">
+                    <div className="flex items-center justify-between mb-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className="p-2 rounded-xl"
+                          style={{ background: 'linear-gradient(135deg, #00e5ff, #fbbf24)', color: '#090d16' }}
+                        >
+                          <HomeIcon size={20} />
+                        </div>
+                        <div>
+                          <div className="font-black text-sm text-theme-primary">1937 Bristol Ct. - House Guide</div>
+                          <div className="text-2xs text-theme-muted">Linda, CA 95901</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="p-2 rounded-xl btn-ghost"
+                        aria-label="Close Menu"
                       >
-                        <Zap size={20} className="fill-current" />
-                      </div>
-                      <div>
-                        <div className="font-black text-base text-theme-primary">1937 Bristol Ct.</div>
-                        <div className="text-2xs text-theme-muted">Digital Home Twin &amp; Owner Hub</div>
-                      </div>
+                        <XIcon size={20} />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="p-2 rounded-xl btn-ghost"
-                      aria-label="Close Menu"
-                    >
-                      <XIcon size={20} />
-                    </button>
+                    <div className="flex flex-wrap gap-1.5 text-2xs">
+                      <span className="px-2 py-0.5 rounded theme-inset font-bold text-theme-primary">
+                        House: {PROPERTY_LOCATION.houseSize}
+                      </span>
+                      <span className="px-2 py-0.5 rounded theme-inset font-bold text-theme-primary">
+                        Lot: {PROPERTY_LOCATION.lotSize}
+                      </span>
+                      <span className="px-2 py-0.5 rounded badge-emerald font-extrabold">
+                        {PROPERTY_LOCATION.roomsSummary}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Theme Segmented Switcher */}
@@ -2219,10 +2242,10 @@
                     </div>
                     <div className="space-y-2">
                       {[
-                        { id: 'directory', icon: Zap, title: 'Interactive Panel Twin', desc: `${systemStats.activeCircuitsCount} active breakers • ${systemStats.totalMapped} outlets` },
-                        { id: 'guide', icon: BookOpen, title: 'Homeowner How-To Guide', desc: `${guides.length} step-by-step guides & shutoffs` },
-                        { id: 'gallery3d', icon: Box3D, title: 'Home Pictures & 3D Design', desc: `${mediaItems.length} photos, 3D renders & dollhouse` },
-                        { id: 'print', icon: Printer, title: 'Printable Panel Door Card', desc: 'Formatted directory sheet for breaker door' }
+                        { id: 'directory', icon: Zap, title: 'Electrical', desc: `${systemStats.activeCircuitsCount} active breakers • ${systemStats.totalMapped} outlets` },
+                        { id: 'guide', icon: BookOpen, title: 'House Guide', desc: `${guides.length} step-by-step guides & shutoffs` },
+                        { id: 'gallery3d', icon: Box3D, title: 'House Plan', desc: `${mediaItems.length} photos, 3D renders & floor plan` },
+                        { id: 'print', icon: Printer, title: 'Print Card', desc: 'Formatted directory sheet for breaker door' }
                       ].map(item => {
                         const IconComp = item.icon;
                         const active = activeTab === item.id;
@@ -2795,7 +2818,7 @@
                         <span>Homeowner Operations &amp; How-To Manual</span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight">
-                        1937 Bristol Ct. — Quick Home Guide
+                        1937 Bristol Ct. - House Guide
                       </h2>
                       <p className="text-xs sm:text-sm text-theme-secondary mt-1.5 leading-relaxed">
                         Practical step-by-step instructions, emergency shutoffs, maintenance schedules, and reference photos for everyday living and future homeowners. Write new notes or attach photos anytime.
@@ -2841,7 +2864,7 @@
                 {filteredGuides.length === 0 ? (
                   <div className="theme-card p-10 text-center">
                     <BookOpen size={36} className="mx-auto text-theme-muted mb-3" />
-                    <h3 className="text-base font-extrabold text-theme-primary mb-1">No matching Home Guides found</h3>
+                    <h3 className="text-base font-extrabold text-theme-primary mb-1">No matching House Guides found</h3>
                     <p className="text-xs text-theme-muted mb-4">
                       Try clearing your search filter or create your first custom how-to card with photos.
                     </p>
@@ -3046,7 +3069,7 @@
                         <span>Architectural Gallery &amp; Interactive 3D Twin</span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight">
-                        Home Pictures &amp; 3D Design Studio
+                        House Plan, Photos &amp; 3D Studio
                       </h2>
                       <p className="text-xs sm:text-sm text-theme-secondary mt-1 leading-relaxed">
                         Explore the interactive 3D room-to-circuit model, embed external 3D scans (Matterport, Polycam, Planner 5D, Sketchfab), and curate home photos, remodel concepts, and floor plans.
@@ -3629,7 +3652,7 @@
 
           {/* Subtle Footer */}
           <footer className="max-w-7xl mx-auto w-full px-4 py-5 text-center sm:flex sm:items-center sm:justify-between text-2xs text-theme-muted border-t theme-divider">
-            <div>1937 Bristol Ct., Linda, CA 95901 • Digital Home &amp; Electrical Twin</div>
+            <div>1937 Bristol Ct. - House Guide • Linda, CA 95901 • {PROPERTY_LOCATION.houseSize} House • {PROPERTY_LOCATION.lotSize} Lot • {PROPERTY_LOCATION.roomsSummary}</div>
             <div className="mt-1 sm:mt-0 flex items-center justify-center gap-3">
               <span>Works 100% Offline &amp; Online</span>
               <span>•</span>
@@ -3874,7 +3897,7 @@
                 <div className="flex items-start justify-between gap-2 mb-4">
                   <div>
                     <h4 className="text-lg font-black text-theme-primary">
-                      {editingGuide ? 'Edit Home Guide & Photos' : 'Write New Homeowner Guide'}
+                      {editingGuide ? 'Edit House Guide & Photos' : 'Write New House Guide'}
                     </h4>
                     <p className="text-xs text-theme-muted">
                       Document how-to steps, maintenance notes, shutoff locations, and reference pictures
@@ -4053,7 +4076,7 @@
                       checked={guideForm.pinned}
                       onChange={(e) => setGuideForm(prev => ({ ...prev, pinned: e.target.checked }))}
                     />
-                    <span>Pin this guide to the top of Home Guide (great for Emergency / Important items)</span>
+                    <span>Pin this guide to the top of House Guide (great for Emergency / Important items)</span>
                   </label>
 
                   <div className="flex items-center justify-end gap-2 pt-2">
@@ -4284,7 +4307,7 @@
           {showShareModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop">
               <div className="theme-modal w-full max-w-sm p-6 text-center items-center animate-fade-up">
-                <h4 className="text-lg font-black mb-1 text-theme-primary">Share Digital Home Twin</h4>
+                <h4 className="text-lg font-black mb-1 text-theme-primary">Share 1937 Bristol Ct. - House Guide</h4>
                 <p className="text-xs text-theme-muted mb-4">
                   Scan this permanent QR code to open 1937 Bristol Ct. on any phone or tablet
                 </p>
