@@ -895,7 +895,7 @@
       'Trash Pickup 🗑️',
       'Smart Home & Security 🛡️',
       'Garage 🚗',
-      'Other Improvements 🛠️',
+      'Roof & Attic 🏠',
       'Warranty 📜',
       'Emergency & Shutoffs 🚨',
       'Electrical & GFCI ⚡',
@@ -958,19 +958,19 @@
       },
       {
         id: 'guide-improvements',
-        title: 'Other Improvements, Upgrades & Paint / Finish Codes',
-        category: 'Other Improvements 🛠️',
+        title: 'Roof & Attic Access, Insulation & Solar Roof Notes',
+        category: 'Roof & Attic 🏠',
         pinned: false,
         linkedCircuitId: '',
         updatedAt: '2026-12-25',
-        summary: 'Running record of custom upgrades, paint colors, flooring specs, landscaping enhancements, and fixture replacements since 2021.',
+        summary: 'Attic hatch location, blown-in insulation, rooftop solar mounts/flashing, and seasonal gutter & roof inspection notes.',
         steps: [
-          'Interior & Exterior Paint Codes: Record brand, sheen, and color formula names for effortless touch-ups.',
-          'Flooring, Tile & Countertops: Log plank/grout names and where spare attic/garage boxes are stored.',
-          'Lighting, Ceiling Fans & Electrical Additions: Note any smart dimmers, ceiling fans (Guest/Master), or patio fixtures added.',
-          'Exterior & Yard Upgrades: Log patio hardscape, fencing, drainage, or garden drip line expansions.'
+          'Attic Access Hatch: Located in the hallway/closet ceiling — use a sturdy step ladder and step only on wooden ceiling joists (never on drywall).',
+          'Roof & Solar PV Flashing: 2021 composition shingle roof with rooftop solar array; inspect roof vents and solar conduit boots annually before winter rains.',
+          'Gutters & Downspouts: Clear leaves and pine needles every fall and check downspout extensions so water drains away from the foundation.',
+          'Attic Storage & Ducting: Keep HVAC flex ducts unobstructed and avoid compressing blown-in attic insulation.'
         ],
-        tip: 'Snap a photo of paint can labels and upgrade receipts and attach them directly to this card!',
+        tip: 'Click "Edit / Add Photos" to attach pictures of the attic hatch, roof vents, or solar roof layout!',
         photos: []
       },
       {
@@ -1288,6 +1288,9 @@
             }
             if (g.id === 'guide-trash' && g.title === 'Trash, Recycling & Green Waste Pickup Schedule') {
               return INITIAL_GUIDES.find(d => d.id === 'guide-trash') || g;
+            }
+            if (g.id === 'guide-improvements' && g.category === 'Other Improvements 🛠️') {
+              return INITIAL_GUIDES.find(d => d.id === 'guide-improvements') || { ...g, category: 'Roof & Attic 🏠' };
             }
             if (g.id === 'guide-warranty' && g.title === '2021 Builder Warranty, Solar PV & Appliance Coverage') {
               return INITIAL_GUIDES.find(d => d.id === 'guide-warranty') || g;
@@ -2943,7 +2946,7 @@
                   </div>
 
                   {/* Category Filter Pills */}
-                  <div className="mt-5 pt-4 border-t theme-divider flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  <div className="mt-5 pt-4 border-t theme-divider flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => setGuideCategoryFilter('ALL')}
                       className={`nav-pill py-1.5 px-3 text-xs ${guideCategoryFilter === 'ALL' ? 'nav-pill-active' : 'theme-surface-2'}`}
