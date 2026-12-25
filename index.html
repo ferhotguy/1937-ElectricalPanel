@@ -990,19 +990,20 @@
       },
       {
         id: 'guide-warranty',
-        title: '2021 Builder Warranty, Solar PV & Appliance Coverage',
+        title: '2021 Builder Warranty, Solar PV & Choice Home Warranty',
         category: 'Warranty 📜',
         pinned: true,
         linkedCircuitId: '',
         updatedAt: '2026-12-25',
-        summary: 'Key warranty timelines and serial/registration reference for this 2021-built residence.',
+        summary: 'Key warranty timelines, Choice Home Warranty (active until 2031), and equipment photo references for this 2021-built residence.',
         steps: [
           'Home Built in 2021: Covered under California SB-800 10-Year Structural Builder Warranty (structural coverage active through 2031).',
-          'Rooftop Solar PV System: Solar modules typically carry a 25-year performance/product warranty; inverter & workmanship coverage per installer documentation.',
-          'HVAC Condenser (Breaker 3/1) & Electric Water Heater (Breaker 23/21): Standard 2021 manufacturer parts/tank warranties — log model & serial numbers here.',
-          'Roofing, Windows & Plumbing Fixtures: Keep digital photos of serial stickers and builder handover binder pages attached below.'
+          'Rooftop Solar PV System: Solar modules typically carry a 25-year performance/product warranty; inverter & workmanship coverage per installer documentation (pictures of items to be attached).',
+          'HVAC Condenser (Breaker 3/1) & Electric Water Heater (Breaker 23/21): Standard 2021 manufacturer parts/tank warranties (pictures of items to be attached).',
+          'Roofing, Windows & Plumbing Fixtures: Keep digital photos of serial stickers and builder handover binder pages attached below.',
+          'Choice Home Warranty: House is under warranty until 2031 — policy info and what is covered will be attached here.'
         ],
-        tip: 'Click "Edit / Add Photos" to attach pictures of appliance serial plates and builder warranty contact sheets!',
+        tip: 'Click "Edit / Add Photos" to attach pictures of the Solar PV/HVAC/Water Heater items and your Choice Home Warranty policy & coverage details!',
         photos: []
       },
       {
@@ -1295,6 +1296,9 @@
           if (g.category === 'Smart Home & Wi-Fi 📡') return { ...g, category: 'Smart Home 📡' };
           if (g.id === 'guide-trash' && g.title === 'Trash, Recycling & Green Waste Pickup Schedule') {
             return INITIAL_GUIDES.find(d => d.id === 'guide-trash') || g;
+          }
+          if (g.id === 'guide-warranty' && g.title === '2021 Builder Warranty, Solar PV & Appliance Coverage') {
+            return INITIAL_GUIDES.find(d => d.id === 'guide-warranty') || g;
           }
           return g;
         });
