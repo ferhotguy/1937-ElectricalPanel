@@ -627,6 +627,70 @@
     const ChevronRight = (p) => <Icon {...p}><polyline points="9 18 15 12 9 6" /></Icon>;
     const ArrowUp = (p) => <Icon {...p}><line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" /></Icon>;
     const RotateCw = (p) => <Icon {...p}><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></Icon>;
+    const Clock = (p) => <Icon {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>;
+
+    // ========================================================================
+    // LOCATION WEATHER & TIME HELPERS (1937 BRISTOL CT., LINDA, CA 95901)
+    // ========================================================================
+    const PROPERTY_LOCATION = {
+      name: '1937 Bristol Ct.',
+      subtitle: 'Digital Home & Electrical Twin',
+      fullAddress: '1937 Bristol Ct., Linda, CA 95901',
+      region: 'Yuba County, CA',
+      lat: 39.1277,
+      lon: -121.5508,
+      timeZone: 'America/Los_Angeles',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=1937+Bristol+Ct,+Linda,+CA+95901'
+    };
+
+    function describeWeatherCode(code, isDay = 1) {
+      if (code === 0) return { icon: isDay ? '☀️' : '🌙', label: isDay ? 'Clear Sky' : 'Clear Night' };
+      if (code === 1) return { icon: isDay ? '🌤️' : '🌙', label: 'Mostly Clear' };
+      if (code === 2) return { icon: '⛅', label: 'Partly Cloudy' };
+      if (code === 3) return { icon: '☁️', label: 'Overcast' };
+      if (code === 45 || code === 48) return { icon: '🌫️', label: 'Valley Fog' };
+      if (code >= 51 && code <= 57) return { icon: '🌦️', label: 'Light Drizzle' };
+      if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { icon: '🌧️', label: 'Rain' };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: '❄️', label: 'Snow' };
+      if (code >= 95) return { icon: '⛈️', label: 'Thunderstorm' };
+      return { icon: '🌤️', label: 'Fair' };
+    }
+
+    function formatLocationClock(now) {
+      try {
+        const timeParts = new Intl.DateTimeFormat('en-US', {
+          timeZone: PROPERTY_LOCATION.timeZone,
+          hour: 'numeric',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+          timeZoneName: 'short'
+        }).formatToParts(now);
+
+        let timeStr = '';
+        let tzName = 'PT';
+        timeParts.forEach(p => {
+          if (p.type === 'timeZoneName') tzName = p.value;
+          else timeStr += p.value;
+        });
+
+        const dateStr = new Intl.DateTimeFormat('en-US', {
+          timeZone: PROPERTY_LOCATION.timeZone,
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        }).format(now);
+
+        return { timeStr: timeStr.trim(), tzName, dateStr };
+      } catch (e) {
+        return {
+          timeStr: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+          tzName: 'Local',
+          dateStr: now.toLocaleDateString()
+        };
+      }
+    }
 
     // ========================================================================
     // OFFLINE ARCHITECTURAL SVG ILLUSTRATIONS FOR STARTER PHOTOS & 3D RENDERS
@@ -1051,6 +1115,81 @@
       }, [theme]);
 
       const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+
+      // Live Location Clock (Linda, CA — America/Los_Angeles)
+      const [clockNow, setClockNow] = useState(() => new Date());
+      useEffect(() => {
+        const timer = setInterval(() => setClockNow(new Date()), 1000);
+        return () => clearInterval(timer);
+      }, []);
+      const locationClock = useMemo(() => formatLocationClock(clockNow), [clockNow]);
+
+      // Live Weather for 1937 Bristol Ct., Linda, CA 95901 (Open-Meteo + Offline Cache)
+      const [tempUnit, setTempUnit] = useState(() => {
+        try { return localStorage.getItem('bristol1937_temp_unit') || 'F'; } catch (e) { return 'F'; }
+      });
+      const [weather, setWeather] = useState(() => {
+        try {
+          const cached = localStorage.getItem('bristol1937_weather_v1');
+          return cached ? { ...JSON.parse(cached), cached: true } : null;
+        } catch (e) { return null; }
+      });
+      const [weatherLoading, setWeatherLoading] = useState(false);
+
+      const fetchLindaWeather = async () => {
+        setWeatherLoading(true);
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${PROPERTY_LOCATION.lat}&longitude=${PROPERTY_LOCATION.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=1`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.current) {
+            const payload = {
+              tempF: Math.round(data.current.temperature_2m),
+              feelsF: Math.round(data.current.apparent_temperature),
+              humidity: Math.round(data.current.relative_humidity_2m),
+              windMph: Math.round(data.current.wind_speed_10m),
+              code: data.current.weather_code,
+              isDay: data.current.is_day,
+              highF: data.daily?.temperature_2m_max?.[0] != null ? Math.round(data.daily.temperature_2m_max[0]) : null,
+              lowF: data.daily?.temperature_2m_min?.[0] != null ? Math.round(data.daily.temperature_2m_min[0]) : null,
+              fetchedAt: Date.now(),
+              cached: false
+            };
+            setWeather(payload);
+            try { localStorage.setItem('bristol1937_weather_v1', JSON.stringify(payload)); } catch (e) {}
+          }
+        } catch (err) {
+          setWeather(prev => (prev ? { ...prev, cached: true } : null));
+        } finally {
+          setWeatherLoading(false);
+        }
+      };
+
+      useEffect(() => {
+        fetchLindaWeather();
+        const interval = setInterval(fetchLindaWeather, 15 * 60 * 1000);
+        return () => clearInterval(interval);
+      }, []);
+
+      const toggleTempUnit = () => {
+        setTempUnit(prev => {
+          const next = prev === 'F' ? 'C' : 'F';
+          try { localStorage.setItem('bristol1937_temp_unit', next); } catch (e) {}
+          return next;
+        });
+      };
+
+      const formatTemp = (degF) => {
+        if (degF == null) return '--';
+        if (tempUnit === 'C') return `${Math.round(((degF - 32) * 5) / 9)}°C`;
+        return `${degF}°F`;
+      };
+
+      const weatherMeta = useMemo(
+        () => (weather ? describeWeatherCode(weather.code, weather.isDay) : { icon: '🌤️', label: 'Linda, CA' }),
+        [weather]
+      );
 
       // Core Persistent Data States
       const [circuits, setCircuits] = useState(() => savedState?.circuits || INITIAL_CIRCUITS);
@@ -1703,37 +1842,136 @@
           )}
 
           {/* ================================================================
-              STICKY RESPONSIVE HEADER + DESKTOP NAV + MOBILE HAMBURGER CONTROLS
+              STICKY TWO-TIER HEADER:
+              TIER 1 — PROPERTY NAME, FULL ADDRESS/LOCATION, LIVE TIME & WEATHER
+              TIER 2 — NAVIGATION TABS, SEARCH, DARK/LIGHT SWITCH & TOOLS
               ================================================================ */}
           <header className="theme-header sticky top-0 z-30">
-            <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-              {/* Brand Identity */}
-              <div
-                onClick={() => switchTab('directory')}
-                className="flex items-center gap-2.5 cursor-pointer min-w-0"
-              >
-                <div
-                  className="p-2 sm:p-2.5 rounded-xl flex-shrink-0 flex items-center justify-center"
-                  style={{ background: 'linear-gradient(135deg, #00e5ff, #fbbf24)', color: '#090d16' }}
-                >
-                  <Zap size={22} className="fill-current" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-base sm:text-lg font-black tracking-tight truncate brand-gradient-text">
-                      1937 Bristol Ct.
-                    </h1>
-                    <span className="hidden sm:inline-block text-3xs font-extrabold uppercase px-2 py-0.5 rounded-full badge-cyan">
-                      Home Twin
-                    </span>
+            {/* TIER 1: TOP PROPERTY IDENTITY + LINDA, CA TIME & WEATHER */}
+            <div className="border-b theme-divider" style={{ backgroundColor: 'var(--bg-inset)' }}>
+              <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                {/* Left: Property Name, Full Address & Location */}
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    onClick={() => switchTab('directory')}
+                    className="flex items-center gap-3 cursor-pointer min-w-0"
+                  >
+                    <div
+                      className="p-2.5 rounded-xl flex-shrink-0 flex items-center justify-center"
+                      style={{ background: 'linear-gradient(135deg, #00e5ff, #fbbf24)', color: '#090d16' }}
+                    >
+                      <Zap size={22} className="fill-current" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="text-base sm:text-xl font-black tracking-tight brand-gradient-text">
+                          1937 Bristol Ct. — Digital Home Twin
+                        </h1>
+                        <span className="text-3xs font-extrabold uppercase px-2 py-0.5 rounded-full badge-cyan">
+                          200A Solar Residence
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-theme-secondary mt-0.5">
+                        <a
+                          href={PROPERTY_LOCATION.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 font-bold hover:underline text-accent-amber"
+                          title="Open 1937 Bristol Ct., Linda, CA 95901 in Maps"
+                        >
+                          <MapPin size={13} className="flex-shrink-0" />
+                          <span>1937 Bristol Ct., Linda, CA 95901</span>
+                        </a>
+                        <span className="hidden sm:inline text-theme-muted">•</span>
+                        <span className="hidden sm:inline text-2xs text-theme-muted">
+                          {PROPERTY_LOCATION.region}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-2xs text-theme-muted truncate flex items-center gap-1">
-                    <MapPin size={11} className="text-accent-amber flex-shrink-0" />
-                    <span>Linda, CA 95901 • 200A Solar Residence</span>
-                  </p>
+
+                  {/* Mobile-Only Top Right Quick Theme & Hamburger (< lg) */}
+                  <div className="flex lg:hidden items-center gap-1.5 flex-shrink-0">
+                    <button
+                      onClick={toggleTheme}
+                      className="p-2 rounded-xl btn-ghost"
+                      aria-label="Toggle Dark or Light Mode"
+                      title="Switch Dark / Light Theme"
+                    >
+                      {theme === 'dark' ? <Sun size={18} className="text-accent-amber" /> : <Moon size={18} className="text-accent-cyan" />}
+                    </button>
+                    <button
+                      onClick={() => setMobileMenuOpen(true)}
+                      className="p-2 rounded-xl btn-primary flex items-center gap-1"
+                      aria-label="Open Navigation Menu"
+                      aria-expanded={mobileMenuOpen}
+                    >
+                      <Menu size={18} />
+                      <span className="hidden sm:inline text-xs font-extrabold pr-0.5">Menu</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right: Live Local Time & Live Weather for Linda, CA 95901 */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Live Pacific Time Pill */}
+                  <div
+                    className="theme-surface-2 px-3 py-1.5 rounded-xl flex items-center gap-2 flex-1 sm:flex-initial"
+                    title="Live Local Time in Linda, CA (America/Los_Angeles)"
+                  >
+                    <Clock size={15} className="text-accent-cyan flex-shrink-0" />
+                    <div className="leading-tight">
+                      <div className="text-xs font-black font-mono-code text-theme-primary whitespace-nowrap">
+                        {locationClock.timeStr}{' '}
+                        <span className="text-2xs text-accent-cyan">{locationClock.tzName}</span>
+                      </div>
+                      <div className="text-2xs text-theme-muted whitespace-nowrap">
+                        {locationClock.dateStr}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Linda, CA Weather Pill (Click to toggle °F / °C) */}
+                  <div
+                    onClick={toggleTempUnit}
+                    className="theme-surface-2 px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer hover:opacity-90 flex-1 sm:flex-initial"
+                    title={
+                      weather
+                        ? `Linda, CA Weather • Feels like ${formatTemp(weather.feelsF)} • Humidity ${weather.humidity}% • Wind ${weather.windMph} mph (Click to switch °F/°C)`
+                        : 'Fetching live weather for Linda, CA 95901...'
+                    }
+                  >
+                    <span className="text-lg leading-none flex-shrink-0">{weatherMeta.icon}</span>
+                    {weather ? (
+                      <div className="leading-tight">
+                        <div className="text-xs font-black text-theme-primary flex items-center gap-1.5 whitespace-nowrap">
+                          <span>{formatTemp(weather.tempF)}</span>
+                          <span className="font-bold text-theme-secondary">{weatherMeta.label}</span>
+                          {weather.cached && (
+                            <span className="text-3xs px-1 rounded badge-amber">Offline</span>
+                          )}
+                        </div>
+                        <div className="text-2xs text-theme-muted whitespace-nowrap">
+                          {weather.highF != null ? `H: ${formatTemp(weather.highF)} L: ${formatTemp(weather.lowF)} • ` : ''}
+                          Wind {weather.windMph} mph • {weather.humidity}% RH
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="leading-tight">
+                        <div className="text-xs font-bold text-theme-primary">
+                          {weatherLoading ? 'Loading Weather...' : 'Linda, CA 95901'}
+                        </div>
+                        <div className="text-2xs text-theme-muted">Offline Mode Ready</div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
+            </div>
 
+            {/* TIER 2: NAVIGATION TABS + SEARCH + THEME & UTILITY CONTROLS */}
+            <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
               {/* Desktop Primary Navigation (lg+) */}
               <nav className="hidden lg:flex items-center gap-1 p-1 rounded-2xl theme-inset" aria-label="Primary">
                 <button
@@ -1770,7 +2008,7 @@
 
               {/* Desktop Search & Utilities (lg+) */}
               <div className="hidden lg:flex items-center gap-2">
-                <div className="relative w-56 xl:w-64">
+                <div className="relative w-64 xl:w-80">
                   <Search size={15} className="absolute left-3 top-2.5 text-theme-muted" />
                   <input
                     type="text"
@@ -1791,11 +2029,21 @@
 
                 <button
                   onClick={toggleTheme}
-                  className="p-2 rounded-xl btn-ghost"
+                  className="px-3 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
                   title={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Dark Electric Mode'}
                   aria-label="Toggle Dark or Light Mode"
                 >
-                  {theme === 'dark' ? <Sun size={17} className="text-accent-amber" /> : <Moon size={17} className="text-accent-cyan" />}
+                  {theme === 'dark' ? (
+                    <React.Fragment>
+                      <Sun size={15} className="text-accent-amber" />
+                      <span>Light</span>
+                    </React.Fragment>
+                  ) : (
+                    <React.Fragment>
+                      <Moon size={15} className="text-accent-cyan" />
+                      <span>Dark</span>
+                    </React.Fragment>
+                  )}
                 </button>
 
                 <button
@@ -1804,7 +2052,7 @@
                   title="Manage Rooms & Zones"
                 >
                   <Layers size={15} />
-                  <span className="hidden xl:inline">Rooms</span>
+                  <span>Rooms</span>
                 </button>
 
                 <button
@@ -1813,7 +2061,7 @@
                   title="Share QR Code & Website Link"
                 >
                   <Share2 size={15} />
-                  <span className="hidden xl:inline">QR</span>
+                  <span>QR</span>
                 </button>
 
                 <button
@@ -1833,68 +2081,48 @@
                 </label>
               </div>
 
-              {/* Mobile & Tablet Quick Controls + Hamburger Trigger (< lg) */}
-              <div className="flex lg:hidden items-center gap-1.5">
+              {/* Mobile & Tablet Scrollable Tabs + Search Trigger (< lg) */}
+              <div className="flex lg:hidden items-center justify-between gap-2 w-full">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <button
+                    onClick={() => switchTab('directory')}
+                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
+                  >
+                    <Zap size={14} />
+                    <span>Panel Twin</span>
+                  </button>
+                  <button
+                    onClick={() => switchTab('guide')}
+                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
+                  >
+                    <BookOpen size={14} />
+                    <span>Home Guide ({guides.length})</span>
+                  </button>
+                  <button
+                    onClick={() => switchTab('gallery3d')}
+                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
+                  >
+                    <Box3D size={14} />
+                    <span>Photos &amp; 3D ({mediaItems.length})</span>
+                  </button>
+                  <button
+                    onClick={() => switchTab('print')}
+                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'print' ? 'nav-pill-active' : ''}`}
+                  >
+                    <Printer size={14} />
+                    <span>Print</span>
+                  </button>
+                </div>
+
                 <button
                   onClick={() => setMobileSearchOpen(prev => !prev)}
-                  className={`p-2.5 rounded-xl btn-ghost ${searchQuery ? 'badge-cyan' : ''}`}
+                  className={`p-2 rounded-xl btn-ghost flex-shrink-0 ${searchQuery ? 'badge-cyan' : ''}`}
                   aria-label="Toggle Search"
                   title="Search"
                 >
-                  <Search size={18} />
-                </button>
-
-                <button
-                  onClick={toggleTheme}
-                  className="p-2.5 rounded-xl btn-ghost"
-                  aria-label="Toggle Dark or Light Mode"
-                  title="Switch Dark / Light Theme"
-                >
-                  {theme === 'dark' ? <Sun size={18} className="text-accent-amber" /> : <Moon size={18} className="text-accent-cyan" />}
-                </button>
-
-                <button
-                  onClick={() => setMobileMenuOpen(true)}
-                  className="p-2.5 rounded-xl btn-primary flex items-center gap-1.5"
-                  aria-label="Open Navigation Menu"
-                  aria-expanded={mobileMenuOpen}
-                >
-                  <Menu size={19} />
-                  <span className="hidden sm:inline text-xs font-extrabold pr-0.5">Menu</span>
+                  <Search size={17} />
                 </button>
               </div>
-            </div>
-
-            {/* Mobile & Tablet Quick Tab Strip (scrollable touch bar so switching sections takes 1 tap, plus Hamburger has everything) */}
-            <div className="flex lg:hidden items-center gap-1.5 px-3 pb-2.5 overflow-x-auto no-scrollbar">
-              <button
-                onClick={() => switchTab('directory')}
-                className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
-              >
-                <Zap size={14} />
-                <span>Panel Twin</span>
-              </button>
-              <button
-                onClick={() => switchTab('guide')}
-                className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
-              >
-                <BookOpen size={14} />
-                <span>Home Guide ({guides.length})</span>
-              </button>
-              <button
-                onClick={() => switchTab('gallery3d')}
-                className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
-              >
-                <Box3D size={14} />
-                <span>Photos &amp; 3D ({mediaItems.length})</span>
-              </button>
-              <button
-                onClick={() => switchTab('print')}
-                className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'print' ? 'nav-pill-active' : ''}`}
-              >
-                <Printer size={14} />
-                <span>Print Card</span>
-              </button>
             </div>
 
             {/* Expandable Mobile/Tablet Search Bar */}
