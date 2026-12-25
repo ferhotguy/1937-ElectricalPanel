@@ -638,6 +638,7 @@
       subtitle: 'Electrical, House Guide & House Plan',
       fullAddress: '1937 Bristol Ct., Linda, CA 95901',
       region: 'Yuba County, CA',
+      yearBuilt: '2021',
       houseSize: '1,808 sqft',
       lotSize: '6,800 sqft',
       roomsSummary: '5 Beds • 2 Baths',
@@ -887,19 +888,125 @@
     ];
 
     // ========================================================================
-    // INITIAL HOME GUIDE ARTICLES (NEW HOMEOWNER QUICK HOW-TO MANUAL)
+    // INITIAL HOUSE GUIDE ARTICLES & SECTIONS
     // ========================================================================
     const GUIDE_CATEGORIES = [
+      'Trash Pickup 🗑️',
+      'Home Security 🛡️',
+      'Smart Home 📡',
+      'Garage 🚗',
+      'Other Improvements 🛠️',
+      'Warranty 📜',
       'Emergency & Shutoffs 🚨',
       'Electrical & GFCI ⚡',
-      'Solar & Energy ☀️',
       'HVAC & Water Heater ❄️',
-      'Smart Home & Wi-Fi 📡',
-      'Exterior & Irrigation 🌿',
-      'Maintenance & Tips 🛠️'
+      'Exterior & Irrigation 🌿'
     ];
 
     const INITIAL_GUIDES = [
+      {
+        id: 'guide-trash',
+        title: 'Trash, Recycling & Green Waste Pickup Schedule',
+        category: 'Trash Pickup 🗑️',
+        pinned: true,
+        linkedCircuitId: '',
+        updatedAt: '2026-12-25',
+        summary: 'Curbside cart schedule, bin color guide, and holiday/bulky pickup notes for 1937 Bristol Ct. (Linda / Yuba-Sutter service area).',
+        steps: [
+          'Roll carts to the street curb the evening before pickup (or before 6:00 AM on collection morning) with wheels against the curb and at least 3 ft between carts.',
+          'Gray / Black Cart — Household Trash (collected weekly).',
+          'Blue Cart — Clean Mixed Recycling: flattened cardboard, paper, aluminum/tin cans, glass, and rigid plastics.',
+          'Green Cart — Yard Trimmings & Food Organics: grass clippings, leaves, branches, and compostable kitchen scraps.',
+          'Return empty carts behind the side gate/garage after collection.'
+        ],
+        tip: 'Tap "Edit / Add Photos" to enter your exact weekday & Recology Yuba-Sutter holiday calendar photo!',
+        photos: []
+      },
+      {
+        id: 'guide-security',
+        title: 'Home Security, Cameras, Smart Locks & Fire Alarm',
+        category: 'Home Security 🛡️',
+        pinned: true,
+        linkedCircuitId: 'L12',
+        updatedAt: '2026-12-25',
+        summary: 'Overview of entry smart locks, exterior cameras/doorbell, smoke/CO detectors, and the 2021 fire sprinkler monitor.',
+        steps: [
+          'Smart Entry Door Lock: Replace AA alkaline batteries every 6–9 months as soon as the low-battery chime or app alert triggers.',
+          'Video Doorbell & Perimeter Cameras: Verify Wi-Fi signal health and clean camera lenses seasonally for crisp night-vision.',
+          'Fire Sprinkler Flow Alarm (Breaker 12): Hardwired residential fire sprinkler monitoring system — always keep Breaker 12 ON.',
+          'Smoke & Carbon Monoxide Alarms: Installed in 2021 with sealed 10-year backup batteries (plan full unit replacement in 2031); press TEST button quarterly.'
+        ],
+        tip: 'Document camera hub locations, keypad reset procedures, or alarm provider contact info right here (avoid storing sensitive master PINs on public web pages).',
+        photos: []
+      },
+      {
+        id: 'guide-3',
+        title: 'Smart Home Devices, Fiber Wi-Fi & App Ecosystem',
+        category: 'Smart Home 📡',
+        pinned: false,
+        linkedCircuitId: 'L10',
+        updatedAt: '2026-12-25',
+        summary: 'Managing smart thermostats, connected switches, solar inverter telemetry, and the Home Office network cabinet.',
+        steps: [
+          'Network Hub (Home Office — Breaker 10): Houses the Fiber ONT/Modem, primary Wi-Fi router, and smart home bridge.',
+          'To reboot internet: unplug both Fiber ONT and Wi-Fi Router for 30 seconds, power ON the Fiber ONT first (wait 90s for solid green WAN), then power ON the router.',
+          'Smart Thermostat: Connected to 2.4 GHz home Wi-Fi for remote heating/AC scheduling and Eco away modes.',
+          'Solar PV Monitoring: Connected to rooftop inverter gateway to track daily kWh generation.'
+        ],
+        tip: 'List the exact mobile apps new homeowners need to download (Thermostat app, Solar PV app, Garage MyQ app, Irrigation app) by clicking Edit!',
+        photos: []
+      },
+      {
+        id: 'guide-garage',
+        title: 'Garage Door Opener, Keypad, Backup Battery & Utility Wall',
+        category: 'Garage 🚗',
+        pinned: false,
+        linkedCircuitId: 'R23-21',
+        updatedAt: '2026-12-25',
+        summary: 'Operating the overhead garage opener, wireless keypad, manual emergency release, and garage mechanicals.',
+        steps: [
+          'Smart Opener & Remotes: Use the wall console LEARN button to pair vehicle HomeLink mirrors, visor remotes, or smartphone app control.',
+          'Power Outage Operation: Pull the red emergency release cord straight down to disengage the trolley and lift the door manually.',
+          'Opener Backup Battery (California SB-969): Built-in 12V backup battery inside the overhead motor housing; replace every 3–5 years when the opener beeps every 30 seconds.',
+          'Garage Mechanicals: Houses the Electric Water Heater (Breaker 23/21), Fire Sprinkler Riser, and West-Wall 200A Load Center access.'
+        ],
+        tip: 'Lubricate garage door rollers, hinges, and torsion spring twice a year with silicone or white lithium garage spray (never grease the tracks).',
+        photos: []
+      },
+      {
+        id: 'guide-improvements',
+        title: 'Other Improvements, Upgrades & Paint / Finish Codes',
+        category: 'Other Improvements 🛠️',
+        pinned: false,
+        linkedCircuitId: '',
+        updatedAt: '2026-12-25',
+        summary: 'Running record of custom upgrades, paint colors, flooring specs, landscaping enhancements, and fixture replacements since 2021.',
+        steps: [
+          'Interior & Exterior Paint Codes: Record brand, sheen, and color formula names for effortless touch-ups.',
+          'Flooring, Tile & Countertops: Log plank/grout names and where spare attic/garage boxes are stored.',
+          'Lighting, Ceiling Fans & Electrical Additions: Note any smart dimmers, ceiling fans (Guest/Master), or patio fixtures added.',
+          'Exterior & Yard Upgrades: Log patio hardscape, fencing, drainage, or garden drip line expansions.'
+        ],
+        tip: 'Snap a photo of paint can labels and upgrade receipts and attach them directly to this card!',
+        photos: []
+      },
+      {
+        id: 'guide-warranty',
+        title: '2021 Builder Warranty, Solar PV & Appliance Coverage',
+        category: 'Warranty 📜',
+        pinned: true,
+        linkedCircuitId: '',
+        updatedAt: '2026-12-25',
+        summary: 'Key warranty timelines and serial/registration reference for this 2021-built residence.',
+        steps: [
+          'Home Built in 2021: Covered under California SB-800 10-Year Structural Builder Warranty (structural coverage active through 2031).',
+          'Rooftop Solar PV System: Solar modules typically carry a 25-year performance/product warranty; inverter & workmanship coverage per installer documentation.',
+          'HVAC Condenser (Breaker 3/1) & Electric Water Heater (Breaker 23/21): Standard 2021 manufacturer parts/tank warranties — log model & serial numbers here.',
+          'Roofing, Windows & Plumbing Fixtures: Keep digital photos of serial stickers and builder handover binder pages attached below.'
+        ],
+        tip: 'Click "Edit / Add Photos" to attach pictures of appliance serial plates and builder warranty contact sheets!',
+        photos: []
+      },
       {
         id: 'guide-1',
         title: 'Emergency Power Shutoff & Solar PV Safety',
@@ -923,7 +1030,7 @@
         id: 'guide-2',
         title: 'Bathroom or Countertop Outlet Dead? Reset the GFCI Master First',
         category: 'Electrical & GFCI ⚡',
-        pinned: true,
+        pinned: false,
         linkedCircuitId: 'L6',
         updatedAt: '2026-12-25',
         summary: 'Before checking the outside breaker box, check upstream GFCI Master outlets that protect downstream plugs.',
@@ -934,23 +1041,6 @@
           'Press the TEST button on GFCI outlets once every 6 months to verify ground-fault protection works.'
         ],
         tip: 'In the Electrical tab, every downstream receptacle shows a "Protected by GFCI" badge pointing to its exact master outlet.',
-        photos: []
-      },
-      {
-        id: 'guide-3',
-        title: 'Home Wi-Fi, Fiber Modem & Office Network Reboot Guide',
-        category: 'Smart Home & Wi-Fi 📡',
-        pinned: false,
-        linkedCircuitId: 'L10',
-        updatedAt: '2026-12-25',
-        summary: 'Quick steps to restore internet connectivity or power-cycle the network closet in the Home Office.',
-        steps: [
-          'Open the Home Office network cabinet (powered by Breaker 10 — 15A AFCI).',
-          'Unplug power from both the Fiber ONT/Modem and the main Wi-Fi Router and wait 30 full seconds.',
-          'Plug in the Fiber ONT/Modem first and wait ~90 seconds until the Optical/WAN light turns solid green.',
-          'Plug in the Wi-Fi Router and allow 2 minutes for mesh nodes and smart home hubs to reconnect.'
-        ],
-        tip: 'Write your Wi-Fi SSID, guest password, or ISP account number here by clicking "Edit" on this guide card!',
         photos: []
       },
       {
@@ -1195,11 +1285,21 @@
         [weather]
       );
 
-      // Core Persistent Data States
+      // Core Persistent Data States (auto-merges newly added default House Guide sections into existing saved sessions)
       const [circuits, setCircuits] = useState(() => savedState?.circuits || INITIAL_CIRCUITS);
       const [receptacles, setReceptacles] = useState(() => savedState?.receptacles || INITIAL_RECEPTACLES);
       const [roomOptions, setRoomOptions] = useState(() => savedState?.roomOptions || ROOM_OPTIONS);
-      const [guides, setGuides] = useState(() => savedState?.guides || INITIAL_GUIDES);
+      const [deletedGuideIds, setDeletedGuideIds] = useState(() => savedState?.deletedGuideIds || []);
+      const [guides, setGuides] = useState(() => {
+        if (!savedState?.guides) return INITIAL_GUIDES;
+        const deletedSet = new Set(savedState.deletedGuideIds || []);
+        const migrated = savedState.guides.map(g =>
+          g.category === 'Smart Home & Wi-Fi 📡' ? { ...g, category: 'Smart Home 📡' } : g
+        );
+        const existingIds = new Set(migrated.map(g => g.id));
+        const missingDefaults = INITIAL_GUIDES.filter(g => !existingIds.has(g.id) && !deletedSet.has(g.id));
+        return [...missingDefaults, ...migrated];
+      });
       const [mediaItems, setMediaItems] = useState(() => savedState?.mediaItems || INITIAL_MEDIA_ITEMS);
       const [embed3dUrl, setEmbed3dUrl] = useState(() => savedState?.embed3dUrl || '');
 
@@ -1208,12 +1308,12 @@
         try {
           localStorage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ circuits, receptacles, roomOptions, guides, mediaItems, embed3dUrl })
+            JSON.stringify({ circuits, receptacles, roomOptions, guides, deletedGuideIds, mediaItems, embed3dUrl })
           );
         } catch (e) {
           console.warn('LocalStorage quota reached; export JSON backup to save large photo sets.', e);
         }
-      }, [circuits, receptacles, roomOptions, guides, mediaItems, embed3dUrl]);
+      }, [circuits, receptacles, roomOptions, guides, deletedGuideIds, mediaItems, embed3dUrl]);
 
       // Navigation & Responsive UI States
       const [activeTab, setActiveTab] = useState('directory'); // 'directory' | 'guide' | 'gallery3d' | 'print'
@@ -1625,6 +1725,7 @@
       const handleDeleteGuide = (id) => {
         if (!confirm('Delete this House Guide entry?')) return;
         setGuides(prev => prev.filter(g => g.id !== id));
+        setDeletedGuideIds(prev => (prev.includes(id) ? prev : [...prev, id]));
         triggerToast('Guide removed.');
       };
 
@@ -1786,6 +1887,7 @@
         setReceptacles(INITIAL_RECEPTACLES);
         setRoomOptions(ROOM_OPTIONS);
         setGuides(INITIAL_GUIDES);
+        setDeletedGuideIds([]);
         setMediaItems(INITIAL_MEDIA_ITEMS);
         setEmbed3dUrl('');
         setMobileMenuOpen(false);
@@ -1888,6 +1990,9 @@
                           <span>1937 Bristol Ct., Linda, CA 95901</span>
                         </a>
                         <span className="hidden sm:inline text-theme-muted">•</span>
+                        <span className="text-2xs font-extrabold px-2 py-0.5 rounded-md badge-amber">
+                          Built: {PROPERTY_LOCATION.yearBuilt}
+                        </span>
                         <span className="text-2xs font-bold px-2 py-0.5 rounded-md theme-surface-2 text-theme-primary">
                           House: {PROPERTY_LOCATION.houseSize}
                         </span>
@@ -2196,6 +2301,9 @@
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-1.5 text-2xs">
+                      <span className="px-2 py-0.5 rounded badge-amber font-extrabold">
+                        Built: {PROPERTY_LOCATION.yearBuilt}
+                      </span>
                       <span className="px-2 py-0.5 rounded theme-inset font-bold text-theme-primary">
                         House: {PROPERTY_LOCATION.houseSize}
                       </span>
@@ -3652,7 +3760,7 @@
 
           {/* Subtle Footer */}
           <footer className="max-w-7xl mx-auto w-full px-4 py-5 text-center sm:flex sm:items-center sm:justify-between text-2xs text-theme-muted border-t theme-divider">
-            <div>1937 Bristol Ct. - House Guide • Linda, CA 95901 • {PROPERTY_LOCATION.houseSize} House • {PROPERTY_LOCATION.lotSize} Lot • {PROPERTY_LOCATION.roomsSummary}</div>
+            <div>1937 Bristol Ct. - House Guide • Linda, CA 95901 • Built {PROPERTY_LOCATION.yearBuilt} • {PROPERTY_LOCATION.houseSize} House • {PROPERTY_LOCATION.lotSize} Lot • {PROPERTY_LOCATION.roomsSummary}</div>
             <div className="mt-1 sm:mt-0 flex items-center justify-center gap-3">
               <span>Works 100% Offline &amp; Online</span>
               <span>•</span>
