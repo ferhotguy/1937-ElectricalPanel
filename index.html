@@ -3039,7 +3039,7 @@
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="space-y-6">
                     {filteredGuides.map(guide => {
                       const linkedCircuit = guide.linkedCircuitId
                         ? circuits.find(c => c.id === guide.linkedCircuitId)
@@ -3047,91 +3047,131 @@
                       const isEmergency = guide.category.includes('Emergency');
 
                       return (
-                        <article
-                          key={guide.id}
-                          className={`theme-card theme-card-hover flex flex-col justify-between overflow-hidden ${
-                            isEmergency ? 'stat-accent-amber' : ''
-                          }`}
-                        >
-                          <div className="p-5">
-                            {/* Meta Row */}
-                            <div className="flex items-center justify-between gap-2 mb-2.5">
-                              <span className={`text-2xs font-extrabold px-2.5 py-1 rounded-full ${
-                                isEmergency ? 'badge-danger' : 'badge-cyan'
-                              }`}>
-                                {guide.category}
-                              </span>
+                        <div key={guide.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                          {/* LEFT BOX: GUIDE INFORMATION */}
+                          <article
+                            className={`lg:col-span-7 theme-card theme-card-hover flex flex-col justify-between overflow-hidden ${
+                              isEmergency ? 'stat-accent-amber' : ''
+                            }`}
+                          >
+                            <div className="p-5">
+                              {/* Meta Row */}
+                              <div className="flex items-center justify-between gap-2 mb-2.5">
+                                <span className={`text-2xs font-extrabold px-2.5 py-1 rounded-full ${
+                                  isEmergency ? 'badge-danger' : 'badge-cyan'
+                                }`}>
+                                  {guide.category}
+                                </span>
 
-                              <div className="flex items-center gap-1">
-                                <button
-                                  onClick={() => togglePinGuide(guide.id)}
-                                  className={`p-1.5 rounded-lg btn-ghost ${guide.pinned ? 'text-accent-amber' : 'text-theme-muted'}`}
-                                  title={guide.pinned ? 'Pinned to top' : 'Pin guide to top'}
-                                >
-                                  <Star size={14} className={guide.pinned ? 'fill-current' : ''} />
-                                </button>
-                                <button
-                                  onClick={() => openEditGuideModal(guide)}
-                                  className="p-1.5 rounded-lg btn-ghost"
-                                  title="Edit Guide or Add Photos"
-                                >
-                                  <Edit2 size={14} />
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteGuide(guide.id)}
-                                  className="p-1.5 rounded-lg btn-danger-soft"
-                                  title="Delete Guide"
-                                >
-                                  <Trash2 size={14} />
-                                </button>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    onClick={() => togglePinGuide(guide.id)}
+                                    className={`p-1.5 rounded-lg btn-ghost ${guide.pinned ? 'text-accent-amber' : 'text-theme-muted'}`}
+                                    title={guide.pinned ? 'Pinned to top' : 'Pin guide to top'}
+                                  >
+                                    <Star size={14} className={guide.pinned ? 'fill-current' : ''} />
+                                  </button>
+                                  <button
+                                    onClick={() => openEditGuideModal(guide)}
+                                    className="p-1.5 rounded-lg btn-ghost"
+                                    title="Edit Guide or Add Photos"
+                                  >
+                                    <Edit2 size={14} />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteGuide(guide.id)}
+                                    className="p-1.5 rounded-lg btn-danger-soft"
+                                    title="Delete Guide"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
                               </div>
+
+                              <h3 className="text-lg font-black text-theme-primary leading-snug mb-1.5">
+                                {guide.title}
+                              </h3>
+                              {guide.summary && (
+                                <p className="text-xs sm:text-sm text-theme-secondary mb-4 leading-relaxed">
+                                  {renderTextWithLinks(guide.summary)}
+                                </p>
+                              )}
+
+                              {/* Step-by-Step Reference Information */}
+                              {guide.steps && guide.steps.length > 0 && (
+                                <div className="theme-inset p-3.5 space-y-2.5 mb-4">
+                                  <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted">
+                                    Details &amp; Instructions
+                                  </div>
+                                  {guide.steps.map((step, idx) => (
+                                    <div key={`${guide.id}-${idx}`} className="flex items-start gap-2.5">
+                                      <span className="w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 badge-cyan">
+                                        {idx + 1}
+                                      </span>
+                                      <span className="text-xs sm:text-sm leading-relaxed text-theme-primary">
+                                        {renderTextWithLinks(step)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Pro Tip / Safety Callout */}
+                              {guide.tip && (
+                                <div className="badge-amber rounded-xl p-3 text-xs leading-relaxed">
+                                  <strong className="font-extrabold uppercase tracking-wider text-2xs block mb-0.5">
+                                    Homeowner Note / Safety Tip
+                                  </strong>
+                                  <span>{renderTextWithLinks(guide.tip)}</span>
+                                </div>
+                              )}
                             </div>
 
-                            {/* Responsive Body: Text Left + Thumbnails Right (Desktop) / Bottom (Mobile) */}
-                            <div className={guide.photos && guide.photos.length > 0 ? 'flex flex-col md:flex-row gap-4 items-start' : ''}>
-                              <div className="flex-1 min-w-0 w-full">
-                                <h3 className="text-lg font-black text-theme-primary leading-snug mb-1.5">
-                                  {guide.title}
-                                </h3>
-                                {guide.summary && (
-                                  <p className="text-xs sm:text-sm text-theme-secondary mb-4 leading-relaxed">
-                                    {renderTextWithLinks(guide.summary)}
-                                  </p>
-                                )}
+                            {/* Card Footer: Linked Breaker Shortcut & Quick Photo Add */}
+                            <div className="px-5 py-3 border-t theme-divider flex flex-wrap items-center justify-between gap-2 theme-inset" style={{ borderRadius: 0 }}>
+                              {linkedCircuit ? (
+                                <button
+                                  onClick={() => jumpToBreaker(linkedCircuit.id)}
+                                  className="text-xs font-extrabold text-accent-cyan flex items-center gap-1.5 hover:underline"
+                                >
+                                  <Zap size={13} />
+                                  <span>Breaker {linkedCircuit.num} ({linkedCircuit.amps}A {linkedCircuit.type}) →</span>
+                                </button>
+                              ) : (
+                                <span className="text-2xs text-theme-muted">Updated {guide.updatedAt}</span>
+                              )}
 
-                                {/* Step-by-Step Reference Information */}
-                                {guide.steps && guide.steps.length > 0 && (
-                                  <div className="theme-inset p-3.5 space-y-2.5 mb-4">
-                                    <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted">
-                                      Details &amp; Instructions
-                                    </div>
-                                    {guide.steps.map((step, idx) => (
-                                      <div key={`${guide.id}-${idx}`} className="flex items-start gap-2.5">
-                                        <span className="w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 badge-cyan">
-                                          {idx + 1}
-                                        </span>
-                                        <span className="text-xs sm:text-sm leading-relaxed text-theme-primary">
-                                          {renderTextWithLinks(step)}
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
+                              <button
+                                onClick={() => openEditGuideModal(guide)}
+                                className="text-2xs font-extrabold text-theme-secondary hover:text-theme-primary flex items-center gap-1"
+                              >
+                                <Camera size={12} />
+                                <span>Edit / Add Photos</span>
+                              </button>
+                            </div>
+                          </article>
 
-                                {/* Pro Tip / Safety Callout */}
-                                {guide.tip && (
-                                  <div className="badge-amber rounded-xl p-3 text-xs leading-relaxed">
-                                    <strong className="font-extrabold uppercase tracking-wider text-2xs block mb-0.5">
-                                      Homeowner Note / Safety Tip
-                                    </strong>
-                                    <span>{renderTextWithLinks(guide.tip)}</span>
-                                  </div>
-                                )}
+                          {/* RIGHT BOX (DESKTOP) / BOTTOM BOX (MOBILE): PICTURES & ATTACHMENTS */}
+                          <aside className="lg:col-span-5 theme-card p-5 flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b theme-divider">
+                                <div className="flex items-center gap-2">
+                                  <Camera size={16} className="text-accent-cyan" />
+                                  <h4 className="font-extrabold text-sm text-theme-primary">
+                                    Pictures &amp; Attachments ({guide.photos ? guide.photos.length : 0})
+                                  </h4>
+                                </div>
+                                <button
+                                  onClick={() => openEditGuideModal(guide)}
+                                  className="px-2.5 py-1 rounded-lg btn-ghost text-2xs flex items-center gap-1"
+                                >
+                                  <Plus size={12} />
+                                  <span>Add</span>
+                                </button>
                               </div>
 
-                              {/* Clickable Photo Thumbnails with Wording (Right on Desktop, Bottom on Mobile) */}
-                              {guide.photos && guide.photos.length > 0 && (
-                                <div className="w-full md:w-44 lg:w-48 flex-shrink-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-2.5">
+                              {guide.photos && guide.photos.length > 0 ? (
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
                                   {guide.photos.map((photo, pIdx) => (
                                     <div
                                       key={photo.id || pIdx}
@@ -3151,10 +3191,10 @@
                                       <img
                                         src={photo.url}
                                         alt={photo.caption || guide.title}
-                                        className="w-full h-24 object-cover"
+                                        className="w-full h-32 object-cover"
                                       />
                                       <div
-                                        className="px-2 py-1.5 text-2xs font-extrabold truncate flex items-center justify-between gap-1"
+                                        className="px-2.5 py-1.5 text-2xs font-extrabold truncate flex items-center justify-between gap-1"
                                         style={{ backgroundColor: 'rgba(9,13,22,0.88)', color: '#f8fafc' }}
                                       >
                                         <span className="truncate">{photo.caption || `Photo ${pIdx + 1}`}</span>
@@ -3163,33 +3203,29 @@
                                     </div>
                                   ))}
                                 </div>
+                              ) : (
+                                <div className="theme-inset p-6 text-center flex flex-col items-center justify-center min-h-[160px]">
+                                  <Camera size={26} className="text-theme-muted mb-2 opacity-70" />
+                                  <p className="text-xs text-theme-muted mb-3">
+                                    No pictures or attachments added yet.
+                                  </p>
+                                  <button
+                                    onClick={() => openEditGuideModal(guide)}
+                                    className="px-3 py-1.5 rounded-xl btn-primary text-xs"
+                                  >
+                                    + Upload Photo
+                                  </button>
+                                </div>
                               )}
                             </div>
-                          </div>
 
-                          {/* Card Footer: Linked Breaker Shortcut & Quick Photo Add */}
-                          <div className="px-5 py-3 border-t theme-divider flex flex-wrap items-center justify-between gap-2 theme-inset" style={{ borderRadius: 0 }}>
-                            {linkedCircuit ? (
-                              <button
-                                onClick={() => jumpToBreaker(linkedCircuit.id)}
-                                className="text-xs font-extrabold text-accent-cyan flex items-center gap-1.5 hover:underline"
-                              >
-                                <Zap size={13} />
-                                <span>Breaker {linkedCircuit.num} ({linkedCircuit.amps}A {linkedCircuit.type}) →</span>
-                              </button>
-                            ) : (
-                              <span className="text-2xs text-theme-muted">Updated {guide.updatedAt}</span>
+                            {guide.photos && guide.photos.length > 0 && (
+                              <div className="mt-4 pt-2.5 border-t theme-divider text-2xs text-theme-muted text-center">
+                                Click any thumbnail to view full-size
+                              </div>
                             )}
-
-                            <button
-                              onClick={() => openEditGuideModal(guide)}
-                              className="text-2xs font-extrabold text-theme-secondary hover:text-theme-primary flex items-center gap-1"
-                            >
-                              <Camera size={12} />
-                              <span>Edit / Add Photos</span>
-                            </button>
-                          </div>
-                        </article>
+                          </aside>
+                        </div>
                       );
                     })}
                   </div>
