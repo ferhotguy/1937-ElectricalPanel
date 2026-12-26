@@ -1194,6 +1194,46 @@
     }
 
     // ========================================================================
+    // RICH TEXT LINK HELPER (SUPPORTS [Label](https://...) & PLAIN URLs)
+    // ========================================================================
+    function renderTextWithLinks(text) {
+      if (!text || typeof text !== 'string') return text;
+      const pattern = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>"']+)/g;
+      const parts = text.split(pattern);
+      return parts.map((part, idx) => {
+        if (!part) return null;
+        const mdMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+        if (mdMatch) {
+          return (
+            <a
+              key={idx}
+              href={mdMatch[2]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-cyan font-bold underline hover:opacity-80"
+            >
+              {mdMatch[1]}
+            </a>
+          );
+        }
+        if (/^https?:\/\//.test(part)) {
+          return (
+            <a
+              key={idx}
+              href={part}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-cyan font-bold underline hover:opacity-80 break-all"
+            >
+              {part}
+            </a>
+          );
+        }
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+      });
+    }
+
+    // ========================================================================
     // MAIN APPLICATION COMPONENT
     // ========================================================================
     function App() {
@@ -3078,40 +3118,26 @@
                               </h3>
                               {guide.summary && (
                                 <p className="text-xs sm:text-sm text-theme-secondary mb-4 leading-relaxed">
-                                  {guide.summary}
+                                  {renderTextWithLinks(guide.summary)}
                                 </p>
                               )}
 
-                              {/* Interactive Step-by-Step How-To Checklist */}
+                              {/* Step-by-Step Reference Information */}
                               {guide.steps && guide.steps.length > 0 && (
                                 <div className="theme-inset p-3.5 space-y-2.5 mb-4">
                                   <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted">
-                                    Step-by-Step Instructions (Tap to check off)
+                                    Details &amp; Instructions
                                   </div>
-                                  {guide.steps.map((step, idx) => {
-                                    const stepKey = `${guide.id}-${idx}`;
-                                    const done = Boolean(checkedSteps[stepKey]);
-                                    return (
-                                      <div
-                                        key={stepKey}
-                                        onClick={() => setCheckedSteps(prev => ({ ...prev, [stepKey]: !done }))}
-                                        className="flex items-start gap-2.5 cursor-pointer select-none group"
-                                      >
-                                        <span
-                                          className={`w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 transition-all ${
-                                            done ? 'badge-emerald' : 'badge-cyan'
-                                          }`}
-                                        >
-                                          {done ? '✓' : idx + 1}
-                                        </span>
-                                        <span className={`text-xs sm:text-sm leading-relaxed ${
-                                          done ? 'line-through text-theme-muted' : 'text-theme-primary'
-                                        }`}>
-                                          {step}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
+                                  {guide.steps.map((step, idx) => (
+                                    <div key={`${guide.id}-${idx}`} className="flex items-start gap-2.5">
+                                      <span className="w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 badge-cyan">
+                                        {idx + 1}
+                                      </span>
+                                      <span className="text-xs sm:text-sm leading-relaxed text-theme-primary">
+                                        {renderTextWithLinks(step)}
+                                      </span>
+                                    </div>
+                                  ))}
                                 </div>
                               )}
 
@@ -3145,7 +3171,7 @@
                                   <strong className="font-extrabold uppercase tracking-wider text-2xs block mb-0.5">
                                     Homeowner Note / Safety Tip
                                   </strong>
-                                  <span>{guide.tip}</span>
+                                  <span>{renderTextWithLinks(guide.tip)}</span>
                                 </div>
                               )}
                             </div>
@@ -4090,7 +4116,7 @@
 
                   <div>
                     <label className="block text-2xs font-extrabold text-theme-muted uppercase mb-1">
-                      Step-by-Step Instructions (One step per line)
+                      Step-by-Step Instructions (One step per line • Supports [Link Text](https://...) or URLs)
                     </label>
                     <textarea
                       rows={4}
