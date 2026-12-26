@@ -1395,7 +1395,16 @@
         const missingDefaults = INITIAL_GUIDES.filter(g => !existingIds.has(g.id) && !deletedSet.has(g.id));
         return [...missingDefaults, ...migrated];
       });
-      const [mediaItems, setMediaItems] = useState(() => savedState?.mediaItems || INITIAL_MEDIA_ITEMS);
+      const [mediaItems, setMediaItems] = useState(() => {
+        const saved = savedState?.mediaItems;
+        if (!Array.isArray(saved) || saved.length === 0) return INITIAL_MEDIA_ITEMS;
+        const hasLegacyPlaceholders = saved.some(m => typeof m.imageUrl === 'string' && m.imageUrl.startsWith('data:image/svg+xml'));
+        if (hasLegacyPlaceholders) {
+          const custom = saved.filter(m => !(typeof m.imageUrl === 'string' && m.imageUrl.startsWith('data:image/svg+xml')));
+          return [...INITIAL_MEDIA_ITEMS, ...custom];
+        }
+        return saved;
+      });
       const [embed3dUrl, setEmbed3dUrl] = useState(() => savedState?.embed3dUrl || '');
 
       // Auto-persist to localStorage
