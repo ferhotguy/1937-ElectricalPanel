@@ -499,6 +499,17 @@
       filter: brightness(1.15);
     }
 
+    /* Responsive Header: sticky on desktop (lg+), static on mobile/tablet so content has full viewport height */
+    .theme-header-responsive {
+      position: relative;
+    }
+    @media (min-width: 1024px) {
+      .theme-header-responsive {
+        position: sticky;
+        top: 0;
+      }
+    }
+
     /* Custom Scrollbars */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -2010,7 +2021,7 @@
               TIER 1 — PROPERTY NAME, FULL ADDRESS/LOCATION, LIVE TIME & WEATHER
               TIER 2 — NAVIGATION TABS, SEARCH, DARK/LIGHT SWITCH & TOOLS
               ================================================================ */}
-          <header className="theme-header sticky top-0 z-30">
+          <header className="theme-header theme-header-responsive z-30">
             {/* TIER 1: TOP PROPERTY IDENTITY + LINDA, CA TIME & WEATHER */}
             <div className="border-b theme-divider" style={{ backgroundColor: 'var(--bg-inset)' }}>
               <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
@@ -2180,20 +2191,20 @@
               </nav>
 
               {/* Desktop Search & Utilities (lg+) */}
-              <div className="hidden lg:flex items-center gap-2">
-                <div className="relative w-64 xl:w-80">
+              <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 min-w-0">
+                <div className="relative w-40 xl:w-64">
                   <Search size={15} className="absolute left-3 top-2.5 text-theme-muted" />
                   <input
                     type="text"
                     placeholder={searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-12 py-1.5 text-xs theme-input"
+                    className="w-full pl-9 pr-10 py-1.5 text-xs theme-input"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-2 text-2xs font-bold text-theme-muted hover:text-theme-primary"
+                      className="absolute right-2 top-2 text-2xs font-bold text-theme-muted hover:text-theme-primary"
                     >
                       Clear
                     </button>
@@ -2202,51 +2213,51 @@
 
                 <button
                   onClick={toggleTheme}
-                  className="px-3 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
+                  className="px-2.5 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5 flex-shrink-0"
                   title={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Dark Electric Mode'}
                   aria-label="Toggle Dark or Light Mode"
                 >
                   {theme === 'dark' ? (
                     <React.Fragment>
                       <Sun size={15} className="text-accent-amber" />
-                      <span>Light</span>
+                      <span className="hidden xl:inline">Light</span>
                     </React.Fragment>
                   ) : (
                     <React.Fragment>
                       <Moon size={15} className="text-accent-cyan" />
-                      <span>Dark</span>
+                      <span className="hidden xl:inline">Dark</span>
                     </React.Fragment>
                   )}
                 </button>
 
                 <button
                   onClick={() => setShowRoomModal(true)}
-                  className="px-2.5 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
+                  className="px-2.5 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5 flex-shrink-0"
                   title="Manage Rooms & Zones"
                 >
                   <Layers size={15} />
-                  <span>Rooms</span>
+                  <span className="hidden xl:inline">Rooms</span>
                 </button>
 
                 <button
                   onClick={() => setShowShareModal(true)}
-                  className="px-2.5 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
+                  className="px-2.5 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5 flex-shrink-0"
                   title="Share QR Code & Website Link"
                 >
                   <Share2 size={15} />
-                  <span>QR</span>
+                  <span className="hidden xl:inline">QR</span>
                 </button>
 
                 <button
                   onClick={handleExportJSON}
-                  className="p-2 rounded-xl btn-ghost"
+                  className="p-2 rounded-xl btn-ghost flex-shrink-0"
                   title="Export Full Backup (.json)"
                 >
                   <Download size={16} />
                 </button>
 
                 <label
-                  className="p-2 rounded-xl btn-ghost cursor-pointer"
+                  className="p-2 rounded-xl btn-ghost cursor-pointer flex-shrink-0"
                   title="Restore Backup (.json)"
                 >
                   <Upload size={16} />
@@ -3372,9 +3383,9 @@
                     </div>
 
                     {/* 3D CSS/SVG Stage */}
-                    <div className="stage-3d-viewport flex-1 flex items-center justify-center p-4">
+                    <div className="stage-3d-viewport flex-1 flex items-center justify-center p-2 sm:p-4">
                       <div
-                        className="house-3d-plane w-full max-w-md"
+                        className="house-3d-plane w-full max-w-xs sm:max-w-md"
                         style={{
                           transform: `rotateX(${isoPitch}deg) rotateZ(${isoYaw}deg)`,
                           aspectRatio: '1 / 1'
