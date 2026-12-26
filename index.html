@@ -1150,12 +1150,12 @@
     const INITIAL_MEDIA_ITEMS = [
       {
         id: 'media-plan-1',
-        title: '1st Floor — 2D Floor Plan (Ground Level)',
+        title: '1st Floor — 2D Floor Plan (Ground Level + Garage)',
         category: '2D Floor Plan 📐',
         room: 'Living Room',
         date: '2026-12-26',
-        specs: 'GLA 722 sq ft • Kitchen/Living 483 sq ft • Home-Office 100 sq ft • Restroom 23 sq ft',
-        notes: 'Ground floor layout showing Kitchen / Living Room (19\'10" × 31\'2"), Home-Office (9\'4" × 11\'1"), Pantry, Closet, Restroom, Main Entrance, Backyard access, and stairs.',
+        specs: 'GLA 1,122 sq ft (incl. Garage) • Kitchen/Living 483 sq ft • 2-Car Garage 400 sq ft • Home-Office 100 sq ft',
+        notes: 'Ground floor layout showing Kitchen / Living Room (19\'10" × 31\'2"), Home-Office (9\'4" × 11\'1"), Restroom (23 sq ft), 2-Car Garage (20\'0" × 20\'0"), Tankless Heater, Pantry, Main Entrance, and Backyard access.',
         imageUrl: 'assets/floorplan-1st-floor.jpg'
       },
       {
@@ -3634,6 +3634,14 @@
                       </button>
                     </div>
                   </div>
+                </div>
+
+                {/* LIDAR SCAN DISCLAIMER */}
+                <div className="theme-card p-3.5 sm:p-4 border-l-4 border-amber-400 flex items-start gap-2.5">
+                  <span className="text-base leading-none mt-0.5">📐</span>
+                  <p className="text-xs sm:text-sm text-theme-secondary leading-relaxed">
+                    <strong className="text-theme-primary">Measurement Note:</strong> These 2D floor plans were captured using an <strong>iPhone LiDAR scan</strong>. Measurements and square footage are approximate and may not be 100% accurate.
+                  </p>
                 </div>
 
                 {/* DRONE OVERVIEW VIDEO SECTION (MAX 2 MIN / 25 MB) */}
