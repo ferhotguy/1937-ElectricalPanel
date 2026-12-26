@@ -3053,125 +3053,115 @@
                             isEmergency ? 'stat-accent-amber' : ''
                           }`}
                         >
-                          <div>
-                            {/* Optional Cover Photo / Photo Strip */}
-                            {guide.photos && guide.photos.length > 0 && (
-                              <div className="media-frame-16x10 border-b theme-divider cursor-pointer group"
-                                onClick={() =>
-                                  setLightbox({
-                                    images: guide.photos.map(p => ({
-                                      url: p.url,
-                                      title: guide.title,
-                                      subtitle: p.caption || guide.category
-                                    })),
-                                    index: 0
-                                  })
-                                }
-                              >
-                                <img src={guide.photos[0].url} alt={guide.title} />
-                                <div
-                                  className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg text-2xs font-extrabold flex items-center gap-1"
-                                  style={{ backgroundColor: 'rgba(9,13,22,0.82)', color: '#f8fafc' }}
+                          <div className="p-5">
+                            {/* Meta Row */}
+                            <div className="flex items-center justify-between gap-2 mb-2.5">
+                              <span className={`text-2xs font-extrabold px-2.5 py-1 rounded-full ${
+                                isEmergency ? 'badge-danger' : 'badge-cyan'
+                              }`}>
+                                {guide.category}
+                              </span>
+
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={() => togglePinGuide(guide.id)}
+                                  className={`p-1.5 rounded-lg btn-ghost ${guide.pinned ? 'text-accent-amber' : 'text-theme-muted'}`}
+                                  title={guide.pinned ? 'Pinned to top' : 'Pin guide to top'}
                                 >
-                                  <Camera size={12} />
-                                  <span>{guide.photos.length} Photo{guide.photos.length > 1 ? 's' : ''} • Tap to Zoom</span>
-                                </div>
+                                  <Star size={14} className={guide.pinned ? 'fill-current' : ''} />
+                                </button>
+                                <button
+                                  onClick={() => openEditGuideModal(guide)}
+                                  className="p-1.5 rounded-lg btn-ghost"
+                                  title="Edit Guide or Add Photos"
+                                >
+                                  <Edit2 size={14} />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteGuide(guide.id)}
+                                  className="p-1.5 rounded-lg btn-danger-soft"
+                                  title="Delete Guide"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
                               </div>
-                            )}
+                            </div>
 
-                            <div className="p-5">
-                              {/* Meta Row */}
-                              <div className="flex items-center justify-between gap-2 mb-2.5">
-                                <span className={`text-2xs font-extrabold px-2.5 py-1 rounded-full ${
-                                  isEmergency ? 'badge-danger' : 'badge-cyan'
-                                }`}>
-                                  {guide.category}
-                                </span>
+                            {/* Responsive Body: Text Left + Thumbnails Right (Desktop) / Bottom (Mobile) */}
+                            <div className={guide.photos && guide.photos.length > 0 ? 'flex flex-col md:flex-row gap-4 items-start' : ''}>
+                              <div className="flex-1 min-w-0 w-full">
+                                <h3 className="text-lg font-black text-theme-primary leading-snug mb-1.5">
+                                  {guide.title}
+                                </h3>
+                                {guide.summary && (
+                                  <p className="text-xs sm:text-sm text-theme-secondary mb-4 leading-relaxed">
+                                    {renderTextWithLinks(guide.summary)}
+                                  </p>
+                                )}
 
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    onClick={() => togglePinGuide(guide.id)}
-                                    className={`p-1.5 rounded-lg btn-ghost ${guide.pinned ? 'text-accent-amber' : 'text-theme-muted'}`}
-                                    title={guide.pinned ? 'Pinned to top' : 'Pin guide to top'}
-                                  >
-                                    <Star size={14} className={guide.pinned ? 'fill-current' : ''} />
-                                  </button>
-                                  <button
-                                    onClick={() => openEditGuideModal(guide)}
-                                    className="p-1.5 rounded-lg btn-ghost"
-                                    title="Edit Guide or Add Photos"
-                                  >
-                                    <Edit2 size={14} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteGuide(guide.id)}
-                                    className="p-1.5 rounded-lg btn-danger-soft"
-                                    title="Delete Guide"
-                                  >
-                                    <Trash2 size={14} />
-                                  </button>
-                                </div>
-                              </div>
-
-                              <h3 className="text-lg font-black text-theme-primary leading-snug mb-1.5">
-                                {guide.title}
-                              </h3>
-                              {guide.summary && (
-                                <p className="text-xs sm:text-sm text-theme-secondary mb-4 leading-relaxed">
-                                  {renderTextWithLinks(guide.summary)}
-                                </p>
-                              )}
-
-                              {/* Step-by-Step Reference Information */}
-                              {guide.steps && guide.steps.length > 0 && (
-                                <div className="theme-inset p-3.5 space-y-2.5 mb-4">
-                                  <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted">
-                                    Details &amp; Instructions
-                                  </div>
-                                  {guide.steps.map((step, idx) => (
-                                    <div key={`${guide.id}-${idx}`} className="flex items-start gap-2.5">
-                                      <span className="w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 badge-cyan">
-                                        {idx + 1}
-                                      </span>
-                                      <span className="text-xs sm:text-sm leading-relaxed text-theme-primary">
-                                        {renderTextWithLinks(step)}
-                                      </span>
+                                {/* Step-by-Step Reference Information */}
+                                {guide.steps && guide.steps.length > 0 && (
+                                  <div className="theme-inset p-3.5 space-y-2.5 mb-4">
+                                    <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted">
+                                      Details &amp; Instructions
                                     </div>
-                                  ))}
-                                </div>
-                              )}
+                                    {guide.steps.map((step, idx) => (
+                                      <div key={`${guide.id}-${idx}`} className="flex items-start gap-2.5">
+                                        <span className="w-5 h-5 rounded-full text-2xs font-black flex items-center justify-center flex-shrink-0 mt-0.5 badge-cyan">
+                                          {idx + 1}
+                                        </span>
+                                        <span className="text-xs sm:text-sm leading-relaxed text-theme-primary">
+                                          {renderTextWithLinks(step)}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
 
-                              {/* Additional Photo Thumbnails */}
-                              {guide.photos && guide.photos.length > 1 && (
-                                <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
+                                {/* Pro Tip / Safety Callout */}
+                                {guide.tip && (
+                                  <div className="badge-amber rounded-xl p-3 text-xs leading-relaxed">
+                                    <strong className="font-extrabold uppercase tracking-wider text-2xs block mb-0.5">
+                                      Homeowner Note / Safety Tip
+                                    </strong>
+                                    <span>{renderTextWithLinks(guide.tip)}</span>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Clickable Photo Thumbnails with Wording (Right on Desktop, Bottom on Mobile) */}
+                              {guide.photos && guide.photos.length > 0 && (
+                                <div className="w-full md:w-44 lg:w-48 flex-shrink-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-2.5">
                                   {guide.photos.map((photo, pIdx) => (
-                                    <img
+                                    <div
                                       key={photo.id || pIdx}
-                                      src={photo.url}
-                                      alt={photo.caption || 'Guide photo'}
                                       onClick={() =>
                                         setLightbox({
                                           images: guide.photos.map(p => ({
                                             url: p.url,
                                             title: guide.title,
-                                            subtitle: p.caption || ''
+                                            subtitle: p.caption || guide.category
                                           })),
                                           index: pIdx
                                         })
                                       }
-                                      className="w-16 h-12 rounded-lg object-cover cursor-pointer border theme-divider hover:opacity-90 flex-shrink-0"
-                                    />
+                                      className="relative rounded-xl overflow-hidden border theme-divider theme-inset cursor-pointer group hover:opacity-95 transition-all"
+                                      title="Click to view larger"
+                                    >
+                                      <img
+                                        src={photo.url}
+                                        alt={photo.caption || guide.title}
+                                        className="w-full h-24 object-cover"
+                                      />
+                                      <div
+                                        className="px-2 py-1.5 text-2xs font-extrabold truncate flex items-center justify-between gap-1"
+                                        style={{ backgroundColor: 'rgba(9,13,22,0.88)', color: '#f8fafc' }}
+                                      >
+                                        <span className="truncate">{photo.caption || `Photo ${pIdx + 1}`}</span>
+                                        <Camera size={11} className="flex-shrink-0 text-accent-cyan" />
+                                      </div>
+                                    </div>
                                   ))}
-                                </div>
-                              )}
-
-                              {/* Pro Tip / Safety Callout */}
-                              {guide.tip && (
-                                <div className="badge-amber rounded-xl p-3 text-xs leading-relaxed">
-                                  <strong className="font-extrabold uppercase tracking-wider text-2xs block mb-0.5">
-                                    Homeowner Note / Safety Tip
-                                  </strong>
-                                  <span>{renderTextWithLinks(guide.tip)}</span>
                                 </div>
                               )}
                             </div>
