@@ -1143,52 +1143,30 @@
 ];
 
     const MEDIA_CATEGORIES = [
-      'Home Photo 📷',
-      '3D Render 🧊',
-      'Floor Plan 📐',
-      'Utility & As-Built 🛠️'
+      '2D Floor Plan 📐',
+      'Drone Overview 🚁'
     ];
 
     const INITIAL_MEDIA_ITEMS = [
       {
-        id: 'media-1',
-        title: '1937 Bristol Ct. — Front Elevation & Rooftop Solar PV',
-        category: '3D Render 🧊',
-        room: 'Exterior',
-        date: '2026-12-25',
-        specs: '200A West Service Wall • Rooftop PV Array',
-        notes: 'Architectural exterior overview highlighting garage load center placement and south-facing solar array.',
-        imageUrl: SAMPLE_SVG_EXTERIOR
-      },
-      {
-        id: 'media-2',
-        title: 'Whole-Home 3D Isometric Circuit & Zone Model',
-        category: '3D Render 🧊',
+        id: 'media-plan-1',
+        title: '1st Floor — 2D Floor Plan (Ground Level)',
+        category: '2D Floor Plan 📐',
         room: 'Living Room',
-        date: '2026-12-25',
-        specs: 'Isometric Cutaway • 4 Power Zones',
-        notes: '3D spatial concept grouping AFCI living spaces, 20A kitchen/laundry dedicated runs, and 240V mechanical feeds.',
-        imageUrl: SAMPLE_SVG_3D_ISO
+        date: '2026-12-26',
+        specs: 'GLA 722 sq ft • Kitchen/Living 483 sq ft • Home-Office 100 sq ft • Restroom 23 sq ft',
+        notes: 'Ground floor layout showing Kitchen / Living Room (19\'10" × 31\'2"), Home-Office (9\'4" × 11\'1"), Pantry, Closet, Restroom, Main Entrance, Backyard access, and stairs.',
+        imageUrl: 'assets/floorplan-1st-floor.jpg'
       },
       {
-        id: 'media-3',
-        title: 'Kitchen & Island 3D Concept — Dedicated 20A Layout',
-        category: '3D Render 🧊',
-        room: 'Kitchen',
-        date: '2026-12-25',
-        specs: 'Breakers 5, 7, 9, 15 & 17',
-        notes: '3D interior render mapping refrigerator bay (Brk 15), range hood (Brk 17), dual countertop runs (Brk 9 & 7), and island (Brk 5).',
-        imageUrl: SAMPLE_SVG_KITCHEN_3D
-      },
-      {
-        id: 'media-4',
-        title: '200A Main Load Center & Solar Backfeed Reference',
-        category: 'Utility & As-Built 🛠️',
-        room: 'Garage',
-        date: '2026-12-25',
-        specs: '200A / 240V Split-Phase • 30 Spaces',
-        notes: 'Reference diagram for physical cabinet layout. Replace or supplement with real close-up photos of your panel & framing.',
-        imageUrl: SAMPLE_SVG_PANEL_GUIDE
+        id: 'media-plan-2',
+        title: '2nd Floor — 2D Floor Plan (Upper Level)',
+        category: '2D Floor Plan 📐',
+        room: 'Master Bed',
+        date: '2026-12-26',
+        specs: 'GLA 1,159 sq ft • Master 156 sq ft • Bed A 154 sq ft • Bed B & C 111 sq ft',
+        notes: 'Upper floor layout showing Master Bedroom (12\'2" × 13\'10") & Bath (88 sq ft), Bedroom A (16\'10" × 15\'2"), Bedroom B (10\'3" × 10\'10"), Bedroom C (12\'9" × 11\'3"), Hallway Bath (59 sq ft), Laundry (W/D), and Closets.',
+        imageUrl: 'assets/floorplan-2nd-floor.jpg'
       }
     ];
 
@@ -3649,6 +3627,84 @@
                   </div>
                 </div>
 
+                {/* DRONE OVERVIEW VIDEO SECTION (MAX 2 MIN / 25 MB) */}
+                <div className="theme-card p-4 sm:p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                      <h3 className="font-black text-base text-theme-primary flex items-center gap-2">
+                        <span>🚁 Drone Overview</span>
+                        <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full badge-cyan">
+                          Max 2 min • Max 25 MB
+                        </span>
+                      </h3>
+                      <p className="text-xs text-theme-muted mt-0.5">
+                        Upload an aerial drone walkthrough of the property (MP4/MOV/WebM, up to 2 minutes &amp; 25 MB).
+                      </p>
+                    </div>
+                    <label className="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto">
+                      <Camera size={14} />
+                      <span>Upload Drone Video</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files && e.target.files[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          if (file.size > 25 * 1024 * 1024) {
+                            alert('Drone video must be 25 MB or smaller. Selected file is ' + (file.size / (1024 * 1024)).toFixed(1) + ' MB.');
+                            return;
+                          }
+                          const objUrl = URL.createObjectURL(file);
+                          const probe = document.createElement('video');
+                          probe.preload = 'metadata';
+                          probe.onloadedmetadata = () => {
+                            if (probe.duration > 120) {
+                              URL.revokeObjectURL(objUrl);
+                              alert('Drone video must be 2 minutes (120 seconds) or shorter. Selected video is ' + Math.round(probe.duration) + 's.');
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                              const newVideo = {
+                                id: 'drone-' + Date.now(),
+                                title: file.name.replace(/\.[^/.]+$/, '') || 'Drone Overview',
+                                category: 'Drone Overview 🚁',
+                                room: 'Exterior',
+                                date: new Date().toISOString().slice(0, 10),
+                                specs: `${Math.round(probe.duration)}s • ${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+                                notes: 'Aerial drone overview video.',
+                                videoUrl: ev.target.result,
+                                imageUrl: 'assets/floorplan-1st-floor.jpg'
+                              };
+                              setMediaItems(prev => [newVideo, ...prev.filter(m => m.category !== 'Drone Overview 🚁')]);
+                              URL.revokeObjectURL(objUrl);
+                            };
+                            reader.readAsDataURL(file);
+                          };
+                          probe.onerror = () => {
+                            URL.revokeObjectURL(objUrl);
+                            alert('Could not read video metadata. Please use a standard MP4, MOV, or WebM file.');
+                          };
+                          probe.src = objUrl;
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {mediaItems.some(m => m.category === 'Drone Overview 🚁' && m.videoUrl) ? (
+                    mediaItems.filter(m => m.category === 'Drone Overview 🚁' && m.videoUrl).map(v => (
+                      <div key={v.id} className="rounded-xl overflow-hidden border theme-divider bg-black">
+                        <video src={v.videoUrl} controls className="w-full max-h-[420px] mx-auto" />
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rounded-xl border border-dashed theme-divider p-6 text-center text-xs text-theme-muted">
+                      No drone overview uploaded yet. Click <strong>Upload Drone Video</strong> when ready (max 2 minutes, 25 MB).
+                    </div>
+                  )}
+                </div>
+
                 {/* PHOTO & 3D RENDER GALLERY FILTER BAR */}
                 <div className="theme-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -3703,7 +3759,7 @@
                       <div key={item.id} className="theme-card theme-card-hover overflow-hidden flex flex-col justify-between">
                         <div>
                           <div
-                            className="media-frame-16x10 cursor-pointer border-b theme-divider"
+                            className="media-frame-16x10 cursor-pointer border-b theme-divider bg-white"
                             onClick={() =>
                               setLightbox({
                                 images: filteredMedia.map(m => ({
@@ -3715,7 +3771,7 @@
                               })
                             }
                           >
-                            <img src={item.imageUrl} alt={item.title} />
+                            <img src={item.imageUrl} alt={item.title} className="object-contain bg-white" />
                             <span
                               className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-2xs font-extrabold"
                               style={{ backgroundColor: 'rgba(9,13,22,0.8)', color: '#f8fafc' }}
