@@ -2110,8 +2110,8 @@
                     </div>
                   </div>
 
-                  {/* Mobile-Only Top Right Quick Theme & Hamburger (< lg) */}
-                  <div className="flex lg:hidden items-center gap-1.5 flex-shrink-0">
+                  {/* Mobile-Only Top Right Quick Theme & Hamburger (< sm, i.e. phones only) */}
+                  <div className="flex sm:hidden items-center gap-1.5 flex-shrink-0">
                     <button
                       onClick={toggleTheme}
                       className="p-2 rounded-xl btn-ghost"
@@ -2154,7 +2154,7 @@
                   {/* Live Linda, CA Weather Pill (Click to toggle °F / °C) */}
                   <div
                     onClick={toggleTempUnit}
-                    className="theme-surface-2 px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer hover:opacity-90 flex-1 sm:flex-initial"
+                    className="theme-surface-2 px-2.5 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer hover:opacity-90 min-w-0 overflow-hidden"
                     title={
                       weather
                         ? `Linda, CA Weather • Feels like ${formatTemp(weather.feelsF)} • Humidity ${weather.humidity}% • Wind ${weather.windMph} mph (Click to switch °F/°C)`
@@ -2163,15 +2163,15 @@
                   >
                     <span className="text-lg leading-none flex-shrink-0">{weatherMeta.icon}</span>
                     {weather ? (
-                      <div className="leading-tight">
+                      <div className="leading-tight min-w-0">
                         <div className="text-xs font-black text-theme-primary flex items-center gap-1.5 whitespace-nowrap">
                           <span>{formatTemp(weather.tempF)}</span>
-                          <span className="font-bold text-theme-secondary">{weatherMeta.label}</span>
+                          <span className="font-bold text-theme-secondary truncate">{weatherMeta.label}</span>
                           {weather.cached && (
-                            <span className="text-3xs px-1 rounded badge-amber">Offline</span>
+                            <span className="text-3xs px-1 rounded badge-amber flex-shrink-0">Offline</span>
                           )}
                         </div>
-                        <div className="text-2xs text-theme-muted whitespace-nowrap">
+                        <div className="text-2xs text-theme-muted truncate">
                           {weather.highF != null ? `H: ${formatTemp(weather.highF)} L: ${formatTemp(weather.lowF)} • ` : ''}
                           Wind {weather.windMph} mph • {weather.humidity}% RH
                         </div>
@@ -2192,7 +2192,7 @@
             {/* TIER 2: NAVIGATION TABS + SEARCH + THEME & UTILITY CONTROLS */}
             <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
               {/* Desktop Primary Navigation (lg+) */}
-              <nav className="hidden lg:flex items-center gap-1 p-1 rounded-2xl theme-inset" aria-label="Primary">
+              <nav className="hidden sm:flex items-center gap-1 p-1 rounded-2xl theme-inset" aria-label="Primary">
                 <button
                   onClick={() => switchTab('directory')}
                   className={`nav-pill ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
@@ -2226,7 +2226,7 @@
               </nav>
 
               {/* Desktop Search & Utilities (lg+) */}
-              <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 min-w-0">
+              <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 min-w-0">
                 <div className="relative w-40 xl:w-64">
                   <Search size={15} className="absolute left-3 top-2.5 text-theme-muted" />
                   <input
@@ -2301,32 +2301,32 @@
               </div>
 
               {/* Mobile & Tablet Scrollable Tabs + Search Trigger (< lg) */}
-              <div className="flex lg:hidden items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="flex sm:hidden items-center justify-between gap-2 w-full">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                   <button
                     onClick={() => switchTab('directory')}
-                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
+                    className={`nav-pill py-1.5 px-2.5 text-xs flex-shrink-0 ${activeTab === 'directory' ? 'nav-pill-active' : ''}`}
                   >
                     <Zap size={14} />
                     <span>Electrical</span>
                   </button>
                   <button
                     onClick={() => switchTab('guide')}
-                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
+                    className={`nav-pill py-1.5 px-2.5 text-xs flex-shrink-0 ${activeTab === 'guide' ? 'nav-pill-active' : ''}`}
                   >
                     <BookOpen size={14} />
                     <span>House Guide ({guides.length})</span>
                   </button>
                   <button
                     onClick={() => switchTab('gallery3d')}
-                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
+                    className={`nav-pill py-1.5 px-2.5 text-xs flex-shrink-0 ${activeTab === 'gallery3d' ? 'nav-pill-active' : ''}`}
                   >
                     <Box3D size={14} />
                     <span>House Plan ({mediaItems.length})</span>
                   </button>
                   <button
                     onClick={() => switchTab('print')}
-                    className={`nav-pill py-1.5 px-3 text-xs ${activeTab === 'print' ? 'nav-pill-active' : ''}`}
+                    className={`nav-pill py-1.5 px-2.5 text-xs flex-shrink-0 ${activeTab === 'print' ? 'nav-pill-active' : ''}`}
                   >
                     <Printer size={14} />
                     <span>Print</span>
