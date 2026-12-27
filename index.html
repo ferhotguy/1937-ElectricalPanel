@@ -3318,30 +3318,23 @@
                     <div className="max-w-2xl">
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-violet text-2xs font-extrabold uppercase tracking-wider mb-2">
                         <Box3D size={13} />
-                        <span>Architectural Gallery &amp; Interactive 3D Twin</span>
+                        <span>Property Floor Plans, Photos &amp; Aerials</span>
                       </div>
                       <h2 className="text-2xl sm:text-3xl font-black text-theme-primary tracking-tight">
-                        House Plan, Photos &amp; 3D Studio
+                        House 2D Plan, Photos &amp; Drone Overview
                       </h2>
                       <p className="text-xs sm:text-sm text-theme-secondary mt-1 leading-relaxed">
-                        Explore the interactive 3D room-to-circuit model, embed external 3D scans (Matterport, Polycam, Planner 5D, Sketchfab), and curate home photos, remodel concepts, and floor plans.
+                        View 2D floor plans, browse general indoor &amp; outdoor photos, and watch the aerial drone overview.
                       </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
                       <button
-                        onClick={() => setShowEmbedInput(prev => !prev)}
-                        className="px-3.5 py-2.5 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
-                      >
-                        <ExternalLink size={14} />
-                        <span>{embed3dUrl ? 'Edit 3D Tour Embed' : 'Embed 3D Tour URL'}</span>
-                      </button>
-                      <button
                         onClick={() => openNewMediaModal()}
-                        className="px-4 py-2.5 rounded-xl btn-primary text-xs sm:text-sm flex items-center gap-1.5"
+                        className="px-4 py-2.5 rounded-xl btn-primary text-xs sm:text-sm flex items-center gap-1.5 edit-only"
                       >
                         <Plus size={16} />
-                        <span>Add Photo / 3D Render</span>
+                        <span>Add Photo</span>
                       </button>
                     </div>
                   </div>
