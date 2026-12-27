@@ -1162,6 +1162,16 @@
     const IS_READ_ONLY = typeof window !== 'undefined'
       && !['localhost', '127.0.0.1', ''].includes(window.location.hostname)
       && window.location.protocol !== 'file:';
+    if (IS_READ_ONLY && typeof fetch !== 'undefined') {
+      fetch("https://api.country.is/")
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.country && d.country !== "US" && d.country !== "CA") {
+            document.body.innerHTML = "<div style=\"min-height:100vh;display:flex;align-items:center;justify-content:center;background:#090d16;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center;padding:24px;\"><div><h1 style=\"font-size:1.5rem;font-weight:800;margin-bottom:8px;\">Access Restricted</h1><p style=\"color:#94a3b8;font-size:0.95rem;\">This site is only available in the United States and Canada.</p></div></div>";
+          }
+        })
+        .catch(() => {});
+    }
     if (IS_READ_ONLY && typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-readonly', 'true');
     }
