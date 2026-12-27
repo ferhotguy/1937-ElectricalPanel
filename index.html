@@ -561,6 +561,17 @@
         color: #000000 !important;
       }
     }
+  
+    [data-readonly="true"] .edit-only,
+    [data-readonly="true"] button[title*="Edit"],
+    [data-readonly="true"] button[title*="Delete"],
+    [data-readonly="true"] button[title*="Add"],
+    [data-readonly="true"] button[title*="Export"],
+    [data-readonly="true"] button[title*="Restore"],
+    [data-readonly="true"] button[title*="Reset"],
+    [data-readonly="true"] label:has(input[type="file"]) {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -1144,8 +1155,16 @@
 
     const MEDIA_CATEGORIES = [
       '2D Floor Plan 📐',
-      'Drone Overview 🚁'
+      'Drone Overview 🚁',
+      'General Pictures 📸'
     ];
+
+    const IS_READ_ONLY = typeof window !== 'undefined'
+      && !['localhost', '127.0.0.1', ''].includes(window.location.hostname)
+      && window.location.protocol !== 'file:';
+    if (IS_READ_ONLY && typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-readonly', 'true');
+    }
 
     const INITIAL_MEDIA_ITEMS = [
       {
@@ -2172,8 +2191,7 @@
                           )}
                         </div>
                         <div className="text-2xs text-theme-muted truncate">
-                          {weather.highF != null ? `H: ${formatTemp(weather.highF)} L: ${formatTemp(weather.lowF)} • ` : ''}
-                          Wind {weather.windMph} mph • {weather.humidity}% RH
+                          {weather.highF != null ? `H: ${formatTemp(weather.highF)} L: ${formatTemp(weather.lowF)}` : ''}
                         </div>
                       </div>
                     ) : (
@@ -3349,291 +3367,6 @@
                       </div>
                     </div>
                   )}
-                </div>
-
-                {/* Live External 3D Viewer Iframe (if configured by homeowner) */}
-                {embed3dUrl && (
-                  <div className="theme-card p-4 sm:p-5">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <Box3D size={17} className="text-accent-violet" />
-                        <h3 className="font-extrabold text-sm sm:text-base text-theme-primary">
-                          Embedded 3D Home Scan / Walkthrough
-                        </h3>
-                      </div>
-                      <a
-                        href={embed3dUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-bold text-accent-cyan flex items-center gap-1 hover:underline"
-                      >
-                        <span>Open Fullscreen</span>
-                        <ExternalLink size={13} />
-                      </a>
-                    </div>
-                    <div className="w-full rounded-2xl overflow-hidden theme-inset" style={{ height: '440px' }}>
-                      <iframe
-                        src={embed3dUrl}
-                        title="3D Home Walkthrough"
-                        className="w-full h-full border-0"
-                        allow="fullscreen; xr-spatial-tracking"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* INTERACTIVE 3D ARCHITECTURAL DOLLHOUSE & CIRCUIT EXPLORER */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                  <div className="lg:col-span-7 theme-card p-4 sm:p-5 flex flex-col">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                      <div>
-                        <h3 className="font-black text-base text-theme-primary flex items-center gap-2">
-                          <Box3D size={17} className="text-accent-cyan" />
-                          <span>Interactive 3D Floor &amp; Circuit Dollhouse</span>
-                        </h3>
-                        <p className="text-xs text-theme-muted">
-                          Tap any room zone to inspect its electrical breakers, outlets &amp; photos, or rotate in 3D
-                        </p>
-                      </div>
-
-                      {/* Camera Presets */}
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {[
-                          { id: 'iso', label: '3D Iso' },
-                          { id: 'east', label: '3D Orbit' },
-                          { id: 'plan', label: '2D Plan' },
-                          { id: 'heatmap', label: 'Amp Heatmap' }
-                        ].map(p => (
-                          <button
-                            key={p.id}
-                            onClick={() => apply3dPreset(p.id)}
-                            className={`px-2.5 py-1 rounded-lg text-2xs font-extrabold transition-all ${
-                              (p.id === isoViewMode && p.id !== 'east') ? 'btn-primary' : 'btn-ghost'
-                            }`}
-                          >
-                            {p.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* 3D CSS/SVG Stage */}
-                    <div className="stage-3d-viewport flex-1 flex items-center justify-center p-2 sm:p-4">
-                      <div
-                        className="house-3d-plane w-full max-w-xs sm:max-w-md"
-                        style={{
-                          transform: `rotateX(${isoPitch}deg) rotateZ(${isoYaw}deg)`,
-                          aspectRatio: '1 / 1'
-                        }}
-                      >
-                        <svg viewBox="0 0 100 100" className="w-full h-full" style={{ overflow: 'visible' }}>
-                          {/* Architectural Blueprint Base Slab Shadow */}
-                          <rect x="1" y="3" width="98" height="96" rx="4" fill="rgba(0,0,0,0.28)" />
-                          <rect
-                            x="0"
-                            y="0"
-                            width="98"
-                            height="96"
-                            rx="4"
-                            fill="var(--bg-surface-solid)"
-                            stroke="var(--border-accent)"
-                            strokeWidth="1.2"
-                          />
-
-                          {/* Room Blocks */}
-                          {DOLLHOUSE_ROOMS.map(room => {
-                            const isSelected = selected3dRoom === room.id;
-                            const roomRecCount = receptacles.filter(r => r.room === room.id).length;
-                            const heatColor =
-                              room.circuitHints.length >= 3
-                                ? '#f59e0b'
-                                : room.circuitHints.length === 2
-                                  ? '#06b6d4'
-                                  : '#10b981';
-                            const fillHex = isoViewMode === 'heatmap' ? heatColor : room.color;
-
-                            return (
-                              <g
-                                key={room.id}
-                                className="room-3d-tile"
-                                onClick={() => setSelected3dRoom(room.id)}
-                              >
-                                {/* Simulated 3D Extruded Wall Depth when tilted */}
-                                {isoPitch > 10 && (
-                                  <rect
-                                    x={room.x + 0.9}
-                                    y={room.y + 1.4}
-                                    width={room.w}
-                                    height={room.h}
-                                    rx="2.2"
-                                    fill={fillHex}
-                                    fillOpacity="0.18"
-                                  />
-                                )}
-                                <rect
-                                  x={room.x}
-                                  y={room.y}
-                                  width={room.w}
-                                  height={room.h}
-                                  rx="2.2"
-                                  fill={fillHex}
-                                  fillOpacity={isSelected ? '0.42' : '0.2'}
-                                  stroke={isSelected ? '#ffffff' : fillHex}
-                                  strokeWidth={isSelected ? '1.6' : '0.85'}
-                                />
-                                <text
-                                  x={room.x + room.w / 2}
-                                  y={room.y + room.h / 2 - 1}
-                                  textAnchor="middle"
-                                  fill="var(--text-primary)"
-                                  fontSize="3.3"
-                                  fontWeight="800"
-                                >
-                                  {room.label}
-                                </text>
-                                <text
-                                  x={room.x + room.w / 2}
-                                  y={room.y + room.h / 2 + 4}
-                                  textAnchor="middle"
-                                  fill="var(--text-secondary)"
-                                  fontSize="2.6"
-                                  fontWeight="600"
-                                >
-                                  {room.circuitHints.length} ckt • {roomRecCount} pts
-                                </text>
-                              </g>
-                            );
-                          })}
-
-                          {/* Main 200A Panel Glowing Marker on West Garage Wall */}
-                          <g onClick={() => setSelected3dRoom('Garage')} className="cursor-pointer">
-                            <circle cx="4" cy="74" r="2.8" fill="#fbbf24" />
-                            <circle cx="4" cy="74" r="5" fill="none" stroke="#fbbf24" strokeWidth="0.7" strokeDasharray="1.5 1" />
-                          </g>
-                        </svg>
-                      </div>
-
-                      {/* Compass / 200A Legend Overlay */}
-                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-2xs text-theme-muted pointer-events-none">
-                        <span className="px-2 py-0.5 rounded theme-surface-2">● Gold Node = 200A Main Load Center</span>
-                        <span className="px-2 py-0.5 rounded theme-surface-2">Tilt {isoPitch}° • Orbit {isoYaw}°</span>
-                      </div>
-                    </div>
-
-                    {/* Interactive 3D Orbit Sliders */}
-                    <div className="mt-3 grid grid-cols-2 gap-3 pt-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xs font-bold text-theme-muted whitespace-nowrap">3D Tilt</span>
-                        <input
-                          type="range"
-                          min="0"
-                          max="65"
-                          value={isoPitch}
-                          onChange={(e) => setIsoPitch(Number(e.target.value))}
-                          className="w-full"
-                        />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xs font-bold text-theme-muted whitespace-nowrap">3D Orbit</span>
-                        <input
-                          type="range"
-                          min="-60"
-                          max="60"
-                          value={isoYaw}
-                          onChange={(e) => setIsoYaw(Number(e.target.value))}
-                          className="w-full"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3D Room Inspector Side Panel */}
-                  <div className="lg:col-span-5 theme-card p-4 sm:p-5 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b theme-divider">
-                        <div>
-                          <span className="text-2xs font-extrabold uppercase tracking-wider text-accent-cyan block">
-                            3D Zone Inspector
-                          </span>
-                          <h4 className="text-xl font-black text-theme-primary">{inspectedRoomDef.label}</h4>
-                        </div>
-                        <button
-                          onClick={() => openNewMediaModal(inspectedRoomDef.id, 'Home Photo 📷')}
-                          className="px-3 py-2 rounded-xl btn-ghost text-xs flex items-center gap-1.5"
-                        >
-                          <Camera size={14} className="text-accent-cyan" />
-                          <span>+ Room Photo</span>
-                        </button>
-                      </div>
-
-                      <p className="text-xs text-theme-secondary theme-inset p-3 mb-4">
-                        {inspectedRoomDef.dim}
-                      </p>
-
-                      {/* Breakers Serving This 3D Room */}
-                      <div className="mb-4">
-                        <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted mb-2">
-                          Circuits Serving {inspectedRoomDef.id} ({inspectedRoomCircuits.length})
-                        </div>
-                        <div className="space-y-2">
-                          {inspectedRoomCircuits.map(ckt => (
-                            <div
-                              key={ckt.id}
-                              onClick={() => jumpToBreaker(ckt.id)}
-                              className="theme-surface-2 p-2.5 rounded-xl flex items-center justify-between cursor-pointer hover:opacity-90"
-                            >
-                              <div className="min-w-0 pr-2">
-                                <div className="text-xs font-extrabold text-theme-primary flex items-center gap-1.5">
-                                  <span className="font-mono-code badge-cyan px-1.5 py-0.5 rounded text-2xs">
-                                    Space {ckt.num}
-                                  </span>
-                                  <span className="truncate">{ckt.label}</span>
-                                </div>
-                                <div className="text-2xs text-theme-muted truncate mt-0.5">{ckt.notes}</div>
-                              </div>
-                              <span className="text-xs font-black text-accent-amber flex-shrink-0">
-                                {ckt.amps}A →
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Mapped Outlets in This Room */}
-                      <div>
-                        <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted mb-2">
-                          Mapped Receptacles ({inspectedRoomReceptacles.length})
-                        </div>
-                        {inspectedRoomReceptacles.length === 0 ? (
-                          <p className="text-xs text-theme-muted italic">
-                            No specific outlets tagged to "{inspectedRoomDef.id}" yet.
-                          </p>
-                        ) : (
-                          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                            {inspectedRoomReceptacles.map(r => (
-                              <div key={r.id} className="theme-inset px-3 py-2 text-xs flex items-center justify-between">
-                                <span className="font-bold text-theme-primary truncate">{r.name}</span>
-                                <span className="text-2xs text-theme-muted ml-2 flex-shrink-0">{r.type}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Room Photos Quick Filter Shortcut */}
-                    <div className="mt-4 pt-3 border-t theme-divider flex items-center justify-between text-xs">
-                      <span className="text-theme-muted">
-                        {inspectedRoomMedia.length} gallery item{inspectedRoomMedia.length === 1 ? '' : 's'} in this zone
-                      </span>
-                      <button
-                        onClick={() => setMediaRoomFilter(mediaRoomFilter === inspectedRoomDef.id ? 'ALL' : inspectedRoomDef.id)}
-                        className="font-extrabold text-accent-cyan hover:underline"
-                      >
-                        {mediaRoomFilter === inspectedRoomDef.id ? 'Show All Rooms' : `Filter Gallery to ${inspectedRoomDef.id}`}
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* LIDAR SCAN DISCLAIMER */}
