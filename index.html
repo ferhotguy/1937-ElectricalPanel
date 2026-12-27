@@ -3387,85 +3387,7 @@
                   </p>
                 </div>
 
-                {/* DRONE OVERVIEW VIDEO SECTION (MAX 2 MIN / 25 MB) */}
-                <div className="theme-card p-4 sm:p-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                    <div>
-                      <h3 className="font-black text-base text-theme-primary flex items-center gap-2">
-                        <span>🚁 Drone Overview</span>
-                        <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full badge-cyan">
-                          Max 2 min • Max 25 MB
-                        </span>
-                      </h3>
-                      <p className="text-xs text-theme-muted mt-0.5">
-                        Upload an aerial drone walkthrough of the property (MP4/MOV/WebM, up to 2 minutes &amp; 25 MB).
-                      </p>
-                    </div>
-                    <label className="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto">
-                      <Camera size={14} />
-                      <span>Upload Drone Video</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files && e.target.files[0];
-                          e.target.value = '';
-                          if (!file) return;
-                          if (file.size > 25 * 1024 * 1024) {
-                            alert('Drone video must be 25 MB or smaller. Selected file is ' + (file.size / (1024 * 1024)).toFixed(1) + ' MB.');
-                            return;
-                          }
-                          const objUrl = URL.createObjectURL(file);
-                          const probe = document.createElement('video');
-                          probe.preload = 'metadata';
-                          probe.onloadedmetadata = () => {
-                            if (probe.duration > 120) {
-                              URL.revokeObjectURL(objUrl);
-                              alert('Drone video must be 2 minutes (120 seconds) or shorter. Selected video is ' + Math.round(probe.duration) + 's.');
-                              return;
-                            }
-                            const reader = new FileReader();
-                            reader.onload = (ev) => {
-                              const newVideo = {
-                                id: 'drone-' + Date.now(),
-                                title: file.name.replace(/\.[^/.]+$/, '') || 'Drone Overview',
-                                category: 'Drone Overview 🚁',
-                                room: 'Exterior',
-                                date: new Date().toISOString().slice(0, 10),
-                                specs: `${Math.round(probe.duration)}s • ${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                                notes: 'Aerial drone overview video.',
-                                videoUrl: ev.target.result,
-                                imageUrl: 'assets/floorplan-1st-floor.jpg'
-                              };
-                              setMediaItems(prev => [newVideo, ...prev.filter(m => m.category !== 'Drone Overview 🚁')]);
-                              URL.revokeObjectURL(objUrl);
-                            };
-                            reader.readAsDataURL(file);
-                          };
-                          probe.onerror = () => {
-                            URL.revokeObjectURL(objUrl);
-                            alert('Could not read video metadata. Please use a standard MP4, MOV, or WebM file.');
-                          };
-                          probe.src = objUrl;
-                        }}
-                      />
-                    </label>
-                  </div>
-                  {mediaItems.some(m => m.category === 'Drone Overview 🚁' && m.videoUrl) ? (
-                    mediaItems.filter(m => m.category === 'Drone Overview 🚁' && m.videoUrl).map(v => (
-                      <div key={v.id} className="rounded-xl overflow-hidden border theme-divider bg-black">
-                        <video src={v.videoUrl} controls className="w-full max-h-[420px] mx-auto" />
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rounded-xl border border-dashed theme-divider p-6 text-center text-xs text-theme-muted">
-                      No drone overview uploaded yet. Click <strong>Upload Drone Video</strong> when ready (max 2 minutes, 25 MB).
-                    </div>
-                  )}
-                </div>
-
-                {/* PHOTO & 3D RENDER GALLERY FILTER BAR */}
+                {/* 2D PLAN & GENERAL PICTURES GALLERY */}
                 <div className="theme-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button
@@ -3584,6 +3506,85 @@
                     ))}
                   </div>
                 )}
+
+                {/* DRONE OVERVIEW VIDEO SECTION (MAX 2 MIN / 25 MB) */}
+                <div className="theme-card p-4 sm:p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                      <h3 className="font-black text-base text-theme-primary flex items-center gap-2">
+                        <span>🚁 Drone Overview</span>
+                        <span className="text-2xs font-extrabold px-2 py-0.5 rounded-full badge-cyan">
+                          Max 2 min • Max 25 MB
+                        </span>
+                      </h3>
+                      <p className="text-xs text-theme-muted mt-0.5">
+                        Upload an aerial drone walkthrough of the property (MP4/MOV/WebM, up to 2 minutes &amp; 25 MB).
+                      </p>
+                    </div>
+                    <label className="px-3.5 py-2 rounded-xl btn-primary text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-auto">
+                      <Camera size={14} />
+                      <span>Upload Drone Video</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files && e.target.files[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          if (file.size > 25 * 1024 * 1024) {
+                            alert('Drone video must be 25 MB or smaller. Selected file is ' + (file.size / (1024 * 1024)).toFixed(1) + ' MB.');
+                            return;
+                          }
+                          const objUrl = URL.createObjectURL(file);
+                          const probe = document.createElement('video');
+                          probe.preload = 'metadata';
+                          probe.onloadedmetadata = () => {
+                            if (probe.duration > 120) {
+                              URL.revokeObjectURL(objUrl);
+                              alert('Drone video must be 2 minutes (120 seconds) or shorter. Selected video is ' + Math.round(probe.duration) + 's.');
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = (ev) => {
+                              const newVideo = {
+                                id: 'drone-' + Date.now(),
+                                title: file.name.replace(/\.[^/.]+$/, '') || 'Drone Overview',
+                                category: 'Drone Overview 🚁',
+                                room: 'Exterior',
+                                date: new Date().toISOString().slice(0, 10),
+                                specs: `${Math.round(probe.duration)}s • ${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+                                notes: 'Aerial drone overview video.',
+                                videoUrl: ev.target.result,
+                                imageUrl: 'assets/floorplan-1st-floor.jpg'
+                              };
+                              setMediaItems(prev => [newVideo, ...prev.filter(m => m.category !== 'Drone Overview 🚁')]);
+                              URL.revokeObjectURL(objUrl);
+                            };
+                            reader.readAsDataURL(file);
+                          };
+                          probe.onerror = () => {
+                            URL.revokeObjectURL(objUrl);
+                            alert('Could not read video metadata. Please use a standard MP4, MOV, or WebM file.');
+                          };
+                          probe.src = objUrl;
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {mediaItems.some(m => m.category === 'Drone Overview 🚁' && m.videoUrl) ? (
+                    mediaItems.filter(m => m.category === 'Drone Overview 🚁' && m.videoUrl).map(v => (
+                      <div key={v.id} className="rounded-xl overflow-hidden border theme-divider bg-black">
+                        <video src={v.videoUrl} controls className="w-full max-h-[420px] mx-auto" />
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rounded-xl border border-dashed theme-divider p-6 text-center text-xs text-theme-muted">
+                      No drone overview uploaded yet. Click <strong>Upload Drone Video</strong> when ready (max 2 minutes, 25 MB).
+                    </div>
+                  )}
+                </div>
+
               </div>
             )}
 
