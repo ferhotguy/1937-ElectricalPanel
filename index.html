@@ -2331,10 +2331,15 @@
                       <Sun size={15} className="text-accent-amber" />
                       <span className="hidden xl:inline">Light</span>
                     </React.Fragment>
+                  ) : theme === 'light' ? (
+                    <React.Fragment>
+                      <BookOpen size={15} className="text-theme-primary" />
+                      <span className="hidden xl:inline">Mono</span>
+                    </React.Fragment>
                   ) : (
                     <React.Fragment>
                       <Moon size={15} className="text-accent-cyan" />
-                      <span className="hidden xl:inline">Dark</span>
+                      <span className="hidden xl:inline">Mono</span>
                     </React.Fragment>
                   )}
                 </button>
