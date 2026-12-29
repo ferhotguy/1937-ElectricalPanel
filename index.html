@@ -2504,24 +2504,33 @@
                     <div className="text-2xs font-extrabold uppercase tracking-wider text-theme-muted mb-2">
                       Display Theme
                     </div>
-                    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl theme-inset">
+                    <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl theme-inset">
                       <button
                         onClick={() => setTheme('dark')}
-                        className={`py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition-all ${
                           theme === 'dark' ? 'btn-primary' : 'text-theme-secondary'
                         }`}
                       >
-                        <Moon size={15} />
-                        <span>Dark Electric</span>
+                        <Moon size={14} />
+                        <span>Dark</span>
                       </button>
                       <button
                         onClick={() => setTheme('light')}
-                        className={`py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                        className={`py-2 px-2 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition-all ${
                           theme === 'light' ? 'btn-primary' : 'text-theme-secondary'
                         }`}
                       >
-                        <Sun size={15} />
-                        <span>Light Studio</span>
+                        <Sun size={14} />
+                        <span>Light</span>
+                      </button>
+                      <button
+                        onClick={() => setTheme('eink')}
+                        className={`py-2 px-2 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1 transition-all ${
+                          theme === 'eink' ? 'btn-primary' : 'text-theme-secondary'
+                        }`}
+                      >
+                        <BookOpen size={14} />
+                        <span>Mono</span>
                       </button>
                     </div>
                   </div>
@@ -3510,11 +3519,11 @@
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     <select
                       value={mediaRoomFilter}
                       onChange={(e) => setMediaRoomFilter(e.target.value)}
-                      className="px-3 py-1.5 text-xs theme-input"
+                      className="px-3 py-1.5 text-xs theme-input whitespace-nowrap"
                     >
                       <option value="ALL">All Rooms &amp; Zones</option>
                       {roomOptions.map(room => (
